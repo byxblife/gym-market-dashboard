@@ -1,0 +1,3389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Market Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #94a3b8;
+      --bg-soft: #e2e8f0;
+      --panel: rgba(248, 250, 252, 0.96);
+      --panel-strong: rgba(255, 255, 255, 0.98);
+      --panel-muted: rgba(241, 245, 249, 0.96);
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #0f172a;
+      --text-soft: #475569;
+      --text-dim: #64748b;
+      --good: #7ce5c5;
+      --estimate: #ffcc72;
+      --missing: #cbd5e1;
+      --danger: #ff7d7d;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      --radius: 16px;
+      --radius-sm: 14px;
+      --us: #6a9fdf;
+      --jp: #5bb7af;
+      --th: #d9a17a;
+      --tw: #6ca7d6;
+      --in: #c8b36d;
+      --accent: #4f46e5;
+      --accent-soft: #e0e7ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.38), transparent 28%),
+        radial-gradient(circle at top right, rgba(226, 232, 240, 0.72), transparent 34%),
+        linear-gradient(180deg, #94a3b8 0%, #8d9caf 100%);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", "Noto Sans TC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app-shell {
+      width: min(1480px, calc(100vw - 40px));
+      margin: 0 auto;
+      padding: 28px 28px 56px;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border-radius: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.12);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .hero,
+    .legend-panel,
+    .surface,
+    .drawer {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow), var(--inner-glow);
+    }
+
+    .hero {
+      padding: 24px 26px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 8px;
+    }
+
+    .hero-status {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 10px;
+      min-width: 280px;
+      max-width: 320px;
+    }
+
+    .hero-status-card {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(248, 250, 252, 0.98);
+      border: 1px solid rgba(203, 213, 225, 0.92);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .hero-status-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text-dim);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-family: "JetBrains Mono", "SFMono-Regular", monospace;
+    }
+
+    .hero-status-value {
+      display: block;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0), rgba(148, 163, 184, 0.32), rgba(148, 163, 184, 0));
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 3vw, 3.6rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      font-weight: 500;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-soft);
+      max-width: 65ch;
+      line-height: 1.6;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(241, 245, 249, 0.98);
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      border: 1px solid rgba(203, 213, 225, 0.92);
+    }
+
+    .legend-panel {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .section-kicker {
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      font-family: "JetBrains Mono", "SFMono-Regular", monospace;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .legend-item {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(248, 250, 252, 0.98);
+      border: 1px solid var(--line);
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .layout {
+      position: relative;
+    }
+
+    .content-stack {
+      display: grid;
+      gap: 22px;
+    }
+
+    .surface {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .surface-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .surface-header h2,
+    .surface-header h3 {
+      margin: 0;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+    }
+
+    .surface-header p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 0.95rem;
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .overview-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .country-card {
+      position: relative;
+      padding: 18px;
+      min-height: 240px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(241, 245, 249, 0.96));
+      border: 1px solid var(--line);
+    }
+
+    .country-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--country-color) 20%, white 62%), transparent 55%);
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .country-card>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    .country-card h3 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .country-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      border: 1px solid rgba(203, 213, 225, 0.95);
+    }
+
+    .country-card .summary {
+      margin: 14px 0 14px;
+      color: var(--text-soft);
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .card-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .stat-block {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.96);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .price-stack {
+      display: grid;
+      gap: 4px;
+    }
+
+    .price-stack strong {
+      display: block;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .price-stack span {
+      display: block;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      border: 1px solid rgba(203, 213, 225, 0.92);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .two-row-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .fee-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .mini-chart-card,
+    .opportunity-card,
+    .matrix-card {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+    }
+
+    .mini-chart-card h4,
+    .opportunity-card h4,
+    .matrix-card h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .traits-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .trend-card {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .trend-scope-toggle {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .trend-card-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .trend-card-header h4 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+    }
+
+    .trend-card-header p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .trend-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .trend-metric {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(241, 245, 249, 0.98);
+      border: 1px solid rgba(226, 232, 240, 0.96);
+      min-width: 0;
+    }
+
+    .trend-metric .label {
+      display: block;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      margin-bottom: 6px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .trend-metric strong {
+      display: block;
+      color: var(--text);
+      font-size: clamp(1.15rem, 2.3vw, 1.9rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .trend-chart {
+      padding: 14px 14px 10px;
+      border-radius: 16px;
+      background: rgba(248, 250, 252, 0.98);
+      border: 1px solid rgba(226, 232, 240, 0.96);
+    }
+
+    .trend-chart svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .trend-year-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .trend-year-card {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(241, 245, 249, 0.98);
+      border: 1px solid rgba(226, 232, 240, 0.96);
+    }
+
+    .trend-year-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    .trend-year-card span {
+      display: block;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .trend-note {
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .trend-context {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .trend-context .section-kicker {
+      margin-bottom: 0;
+    }
+
+    .trend-scope-toggle .seg-btn {
+      width: 100%;
+    }
+
+    .fee-overview-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(241, 245, 249, 0.98);
+      border: 1px solid var(--line);
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 160ms ease;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 0 0 1px rgba(224, 231, 255, 0.96);
+    }
+
+    .fee-method-note {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(248, 250, 252, 0.98);
+      border: 1px solid var(--line);
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .avg-fee-chart {
+      display: grid;
+      gap: 12px;
+    }
+
+    .avg-fee-row {
+      display: grid;
+      grid-template-columns: 120px 180px minmax(0, 1fr) 170px;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(248, 250, 252, 0.98);
+      border: 1px solid rgba(226, 232, 240, 0.96);
+    }
+
+    .avg-fee-country strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .avg-fee-country span,
+    .avg-fee-meta,
+    .avg-fee-range {
+      color: var(--text-soft);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .avg-fee-value {
+      font-size: 1.58rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .avg-fee-value.range-mode {
+      font-size: 1.18rem;
+      line-height: 1.4;
+    }
+
+    .avg-fee-meta strong {
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .avg-fee-meta span {
+      display: block;
+    }
+
+    .avg-fee-track-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    .avg-fee-track {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(226, 232, 240, 0.96);
+      overflow: hidden;
+    }
+
+    .avg-fee-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--country-color) 90%, white 10%), color-mix(in srgb, var(--country-color) 50%, white 15%));
+    }
+
+    .avg-fee-marker {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--country-color);
+      box-shadow: 0 0 0 4px rgba(224, 231, 255, 0.9);
+      transform: translate(-50%, -50%);
+    }
+
+    .avg-fee-scale {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+    }
+
+    .avg-fee-range strong {
+      color: var(--text);
+    }
+
+    .fee-bars {
+      display: grid;
+      gap: 8px;
+    }
+
+    .fee-bar {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr) 128px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+
+    .fee-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(226, 232, 240, 0.96);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .fee-range {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--country-color) 95%, white 5%), color-mix(in srgb, var(--country-color) 52%, white 12%));
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .comparison-table th {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .opportunity-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .opportunity-card p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.55;
+      font-size: 0.92rem;
+    }
+
+    .opportunity-card strong {
+      color: var(--text);
+    }
+
+    .transparency-bars {
+      display: grid;
+      gap: 12px;
+    }
+
+    .transparency-row {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr) 52px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .transparency-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(226, 232, 240, 0.96);
+      overflow: hidden;
+    }
+
+    .transparency-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--country-color), color-mix(in srgb, var(--country-color) 45%, white 18%));
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--text-soft);
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 180ms ease;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: color-mix(in srgb, var(--country-color) 14%, white 86%);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--country-color) 42%, #cbd5e1);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 0 0 1px rgba(224, 231, 255, 0.96);
+    }
+
+    .country-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .country-header>* {
+      min-width: 0;
+    }
+
+    .summary-panel {
+      padding: 22px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--country-color) 14%, white 86%), rgba(255, 255, 255, 0.98));
+      border: 1px solid var(--line);
+    }
+
+    .summary-panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.85rem;
+    }
+
+    .summary-panel p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
+
+    .summary-metrics {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-width: 0;
+    }
+
+    .summary-metric {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+    }
+
+    .summary-metric strong {
+      display: block;
+      font-size: 1.5rem;
+      margin-top: 6px;
+      letter-spacing: -0.03em;
+    }
+
+    .country-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .country-column {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .chart-area {
+      min-height: 280px;
+      min-width: 0;
+    }
+
+    .bars {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) 54px;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: rgba(226, 232, 240, 0.96);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--country-color), color-mix(in srgb, var(--country-color) 32%, white 30%));
+    }
+
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .legend-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.92rem;
+      color: var(--text-soft);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+    }
+
+    .persona-clusters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .persona-chip {
+      min-width: 150px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(248, 250, 252, 0.98);
+      border: 1px solid var(--line);
+    }
+
+    .persona-chip strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .persona-chip span {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+
+    .heatmap {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding-bottom: 2px;
+    }
+
+    .heatmap-header,
+    .heatmap-row {
+      display: grid;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .heatmap-header {
+      grid-template-columns: 130px repeat(6, minmax(0, 1fr));
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      min-width: 700px;
+    }
+
+    .heatmap-row {
+      grid-template-columns: 130px repeat(6, minmax(0, 1fr));
+      min-width: 700px;
+    }
+
+    .heatmap-row.compact {
+      grid-template-columns: 190px repeat(5, minmax(0, 1fr));
+      min-width: 760px;
+    }
+
+    .heatmap-label {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+
+    .heat-cell {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(226, 232, 240, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .heat-low {
+      background: rgba(124, 229, 197, 0.28);
+      color: var(--text);
+    }
+
+    .heat-mid {
+      background: rgba(255, 204, 114, 0.72);
+    }
+
+    .heat-high {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--country-color) 80%, white 18%), color-mix(in srgb, var(--country-color) 58%, white 22%));
+    }
+
+    .heat-open {
+      background: rgba(124, 229, 197, 0.88);
+    }
+
+    .heat-estimate {
+      background: rgba(255, 204, 114, 0.84);
+    }
+
+    .heat-missing {
+      background: rgba(226, 232, 240, 0.96);
+      color: var(--text-dim);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 720px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      min-width: 0;
+      overscroll-behavior: contain;
+      background: rgba(255, 255, 255, 0.86);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    .data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: rgba(248, 250, 252, 0.98);
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table td {
+      font-size: 0.92rem;
+      color: var(--text-soft);
+    }
+
+    .data-table tr {
+      cursor: pointer;
+      transition: background 160ms ease;
+    }
+
+    .data-table tbody tr:hover,
+    .data-table tbody tr.selected {
+      background: rgba(241, 245, 249, 0.96);
+    }
+
+    .rank-cell {
+      width: 62px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-cell strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .subtle {
+      color: var(--text-dim);
+      font-size: 0.82rem;
+    }
+
+    .drawer {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, 0.24);
+      backdrop-filter: blur(10px);
+      z-index: 60;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: min(920px, calc(100vw - 32px));
+      max-height: min(88vh, 980px);
+      overflow: auto;
+      padding: 24px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid rgba(226, 232, 240, 0.96);
+      box-shadow: 0 24px 90px rgba(15, 23, 42, 0.16);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .drawer-header h3 {
+      margin: 4px 0 6px;
+      font-size: 1.4rem;
+    }
+
+    .drawer-close {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text-soft);
+      background: rgba(241, 245, 249, 0.96);
+      cursor: pointer;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 14px;
+    }
+
+    .detail-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(248, 250, 252, 0.98);
+      border: 1px solid var(--line);
+    }
+
+    .detail-card .stat-label {
+      margin-bottom: 8px;
+    }
+
+    .detail-card .stat-value {
+      font-size: 1.04rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .drawer-section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .drawer-section h4 {
+      margin: 0 0 10px;
+    }
+
+    .drawer-section p,
+    .drawer-section li {
+      color: var(--text-soft);
+      line-height: 1.6;
+      font-size: 0.94rem;
+    }
+
+    .drawer-section ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .footnote {
+      color: var(--text-dim);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    .reference-library {
+      display: grid;
+      gap: 16px;
+    }
+
+    .reference-groups {
+      display: grid;
+      gap: 14px;
+    }
+
+    .reference-source-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 12px;
+    }
+
+    .reference-source-card h4 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .reference-source-meta {
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .reference-link-list {
+      display: grid;
+      gap: 8px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .reference-link-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(248, 250, 252, 0.98);
+      border: 1px solid rgba(226, 232, 240, 0.96);
+    }
+
+    .reference-link-item a {
+      color: var(--text);
+      text-decoration: none;
+      line-height: 1.55;
+      word-break: break-all;
+    }
+
+    .reference-link-item a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 1480px) {
+
+      .country-header,
+      .country-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .traits-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 1260px) {
+      .overview-cards,
+      .fee-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .topbar,
+      .overview-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .drawer {
+        padding: 20px;
+      }
+
+      .hero-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-status {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .avg-fee-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .trend-scope-toggle {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .avg-fee-track-wrap,
+      .avg-fee-range,
+      .avg-fee-meta,
+      .avg-fee-country {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app-shell {
+        width: min(100vw - 20px, 1480px);
+        padding-top: 16px;
+      }
+
+      .overview-cards,
+      .legend-grid,
+      .summary-metrics,
+      .detail-grid,
+      .trend-year-meta {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .fee-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .hero-status {
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+      }
+
+      .avg-fee-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .surface-header {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .surface-header .header-tools {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .trend-scope-toggle {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .trend-metrics {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .drawer {
+        padding: 12px;
+      }
+
+      .drawer-panel {
+        width: min(100vw - 24px, 920px);
+        max-height: 92vh;
+        padding: 18px;
+      }
+
+      .heatmap-header,
+      .heatmap-row {
+        grid-template-columns: 110px repeat(6, minmax(72px, 1fr));
+        min-width: 620px;
+      }
+
+      .heatmap-row.compact {
+        grid-template-columns: 150px repeat(5, minmax(72px, 1fr));
+        min-width: 610px;
+      }
+
+      .bar-row,
+      .fee-bar,
+      .transparency-row {
+        grid-template-columns: minmax(90px, 110px) minmax(0, 1fr) 52px;
+      }
+
+      .donut-wrap {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <section class="hero">
+        <div class="hero-top">
+          <div class="section-kicker">Gym Study / Market Intelligence</div>
+          <div class="hero-status" aria-label="版本資訊">
+            <div class="hero-status-card">
+              <span class="hero-status-label">更新日期</span>
+              <span class="hero-status-value">2026-05-30</span>
+            </div>
+            <div class="hero-status-card">
+              <span class="hero-status-label">版本號</span>
+              <span class="hero-status-value">v0.1.0</span>
+            </div>
+          </div>
+        </div>
+        <h1>健身市場Dashboard</h1>
+        <p>把美國、日本、泰國、台灣、印度的前二十大品牌研究整理成單一可讀儀表板。主表以 GPT 版數據為底，市場摘要與數位機會則綜合前面研究結論，用來快速判斷市場結構、價格帶、品牌類型與資料透明度。</p>
+        <div class="hero-meta">
+          <span class="meta-pill">資料期間：2023–2025</span>
+          <span class="meta-pill">主表：Top 20 品牌對照</span>
+          <span class="meta-pill">互動：點品牌開細節卡</span>
+        </div>
+      </section>
+      <aside class="legend-panel">
+        <div>
+          <div class="section-kicker">資料規則</div>
+          <p style="margin:0;color:var(--text-soft);line-height:1.6;">這個頁面刻意把公開資料、研究推估、缺漏欄位分開處理，避免把不同口徑的內容畫成假精準圖。</p>
+        </div>
+        <div class="legend-grid">
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:var(--good);"></div>
+            <strong>公開資料</strong>
+            <div class="subtle">品牌或研究主表有清楚數值</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:var(--estimate);"></div>
+            <strong>推估資料</strong>
+            <div class="subtle">研究推論、價格區間或代表值</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:var(--missing);"></div>
+            <strong>未公開</strong>
+            <div class="subtle">主表明確標示 NPD 或未統一公開</div>
+          </div>
+        </div>
+        <div class="footnote">說明：月費現在以美元作為主顯示，並保留原幣別在旁。匯率換算以 ECB 2026-05-28 參考匯率為主；台灣因 TWD
+          不在同組參考幣別中，改用近似匯率做閱讀換算。資料透明度圖看的是欄位完整度，不是市場規模。</div>
+      </aside>
+    </header>
+
+    <div class="layout" id="layout">
+      <div class="content-stack">
+        <section class="surface" id="overview-surface">
+          <div class="surface-header">
+            <div>
+              <div class="section-kicker">Overview</div>
+              <h2>首頁總覽</h2>
+            </div>
+            <p>先看五國結構與閱讀優先順序，再切進單一市場。</p>
+          </div>
+          <div class="overview-cards" id="overviewCards"></div>
+        </section>
+
+        <section class="overview-grid">
+          <div class="surface">
+            <div class="surface-header">
+              <div>
+                <div class="section-kicker">Fee View</div>
+                <h3>各國平均會員價總覽</h3>
+              </div>
+              <div class="header-tools">
+                <p>一張圖直接看五國平均月費，並保留各國自己的價格範圍。</p>
+                <div class="segmented-control" id="feeViewToggle" aria-label="Fee view toggle">
+                  <button class="seg-btn active" type="button" data-fee-view="average">平均價</button>
+                  <button class="seg-btn" type="button" data-fee-view="range">價格範圍</button>
+                </div>
+              </div>
+            </div>
+            <div class="fee-grid" id="feeGrid"></div>
+          </div>
+          <div class="surface two-row-grid">
+            <div>
+              <div class="surface-header">
+                <div>
+                  <div class="section-kicker">Growth Trend</div>
+                  <h3>會員規模與成長趨勢</h3>
+                </div>
+                <p>僅納入可比較會員數據</p>
+              </div>
+              <div class="trend-card" id="memberTrendCard"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface-header">
+            <div>
+              <div class="section-kicker">Market Traits</div>
+              <h3>市場特性對照</h3>
+            </div>
+            <p>改成全寬表格，方便直接橫向比較五國市場。</p>
+          </div>
+          <div class="matrix-card">
+            <table class="comparison-table" id="comparisonTable"></table>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface-header">
+            <div>
+              <div class="section-kicker">Digital Opportunity</div>
+              <h3>數位機會總結</h3>
+            </div>
+          </div>
+          <div class="opportunity-list" id="opportunitySummary"></div>
+        </section>
+
+        <section class="surface">
+          <div class="surface-header">
+            <div>
+              <div class="section-kicker">Country Tabs</div>
+              <h2>國家切換</h2>
+            </div>
+            <p>每個國家固定同一版型：摘要、表格、圖表、熱圖、品牌細節。</p>
+          </div>
+          <div class="tabs" id="countryTabs"></div>
+        </section>
+
+        <section class="surface" id="countrySurface">
+          <div class="country-header">
+            <div class="summary-panel" id="countrySummary"></div>
+            <div class="summary-metrics" id="summaryMetrics"></div>
+          </div>
+          <div class="country-grid">
+            <div class="country-column">
+              <div class="surface" style="padding:0; background:transparent; border:none; box-shadow:none;">
+                <div class="surface-header" style="padding:0 0 6px;">
+                  <div>
+                    <div class="section-kicker">Top 20</div>
+                    <h3>品牌排名表</h3>
+                  </div>
+                  <p>點任一品牌可開品牌細節卡。</p>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Brand</th>
+                        <th>Model</th>
+                        <th>Locations</th>
+                        <th>Fee (USD 主)</th>
+                        <th>Persona</th>
+                        <th>Reliability</th>
+                      </tr>
+                    </thead>
+                    <tbody id="brandTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="surface">
+                <div class="surface-header">
+                  <div>
+                    <div class="section-kicker">資料透明度熱圖</div>
+                    <h3>資料透明度熱圖</h3>
+                  </div>
+                  <p>以欄位是否公開、推估、缺漏來看品牌資料密度。</p>
+                </div>
+                <div class="heatmap" id="transparencyHeatmap"></div>
+              </div>
+            </div>
+            <div class="country-column">
+              <div class="surface">
+                <div class="surface-header">
+                  <div>
+                    <div class="section-kicker">Locations</div>
+                    <h3>據點數圖</h3>
+                  </div>
+                  <p>讀的是主表可辨識的網路 / 場館規模。</p>
+                </div>
+                <div class="chart-area">
+                  <div class="bars" id="locationBars"></div>
+                </div>
+              </div>
+              <div class="surface">
+                <div class="surface-header">
+                  <div>
+                    <div class="section-kicker">Business Model</div>
+                    <h3>商業模式分布</h3>
+                  </div>
+                </div>
+                <div class="donut-wrap" id="modelDistribution"></div>
+              </div>
+              <div class="surface">
+                <div class="surface-header">
+                  <div>
+                    <div class="section-kicker">Persona Clusters</div>
+                    <h3>Persona / 客群分類</h3>
+                  </div>
+                </div>
+                <div class="persona-clusters" id="personaClusters"></div>
+              </div>
+              <div class="surface">
+                <div class="surface-header">
+                  <div>
+                    <div class="section-kicker">Opportunity Matrix</div>
+                    <h3>數位機會矩陣</h3>
+                  </div>
+                  <p>這區是研究歸納，不是假裝精準統計。</p>
+                </div>
+                <div class="heatmap" id="opportunityMatrix"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface-header">
+            <div>
+              <div class="section-kicker">Research Links</div>
+              <h2>研究參考連結</h2>
+            </div>
+            <p>依國家切換，直接查看該份研究資料中整理出的所有可點選參考網站。</p>
+          </div>
+          <div class="reference-library">
+            <div class="tabs" id="referenceTabs"></div>
+            <div class="reference-groups" id="referenceGroups"></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="drawer" id="brandDrawer" hidden>
+        <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="品牌細節卡片">
+          <div id="drawerContent"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const rawTables = {
+      us: `| Rank | Brand | Ranking Basis | Members 2023 | Members 2024 | Members 2025 | U.S. Locations | Monthly Fee | Visit Frequency / Month | Male % | Female % | Business Model | Source Reliability | Sources |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
+| 1 | Planet Fitness | 2025 disclosed members + club count | 18.7M | 19.7M | 20.8M | 2,741 systemwide Q1 2025; 2,896 YE 2025 | From $15 | 2.6 (2025, calc. from 650M workouts / 20.8M members) | NPD | NPD | Franchise, HVLP | High | PF YE 2023/2024/2025 IR + 2025 AR |
+| 2 | Anytime Fitness | U.S. footprint estimate + official global network | NPD | NPD | NPD | Est. 2,806 U.S.; 5,800+ G official | Varies by club | NPD | NPD | NPD | Franchise, 24/7 neighborhood gym | Medium | Anytime official membership page + location-intelligence estimate |
+| 3 | LA Fitness / Esporta / City Sports / Club Studio | 2025 public legal filings/reporting: members + 600+ locations | NPD | NPD | 3.7M | 600+ nationwide | Typical online rates $29.99–$39.99 + annual fee | NPD | NPD | NPD | Mostly corporate-operated large-box / hybrid | Medium | FTC/AP/WaPo reporting + official online join pages |
+| 4 | Orangetheory Fitness | Official nationwide studio count + current global members | NPD | NPD | NPD | 1,300+ nationwide | Varies by studio; Basic / Elite / Premier; promo page shows Premier retail at $359 in some markets | NPD | NPD | NPD | Franchise, boutique interval training | High | OTF franchise + memberships + locations pages |
+| 5 | Club Pilates | Official U.S. studio network size | NPD | NPD | NPD | 1,000+ active U.S. studios; 1,300+ G | Varies by studio; unlimited monthly or yearly memberships offered | NPD | NPD | NPD | Franchise, boutique Pilates | High | Club Pilates passport / franchise / FAQ / about |
+| 6 | Crunch Fitness | Current members + 500+ open locations | NPD | 2.5M (worldwide, Reuters) | NPD | 500+ open locations | From $9.99 (local official example) | NPD | NPD | NPD | Hybrid franchise + corporate, value / HVLP | High / Medium | Crunch franchise site + Reuters + local membership page |
+| 7 | Pure Barre | Official NA studio network size + active member/client claims | NPD | NPD | NPD | 600+ NA studios | Varies by studio | NPD | NPD | NPD | Franchise, boutique barre | High | Pure Barre about / franchise / help center |
+| 8 | Life Time | SEC 10-K member counts + center counts | 763,216 | 812,062 | 822,380 | 189 centers systemwide (31 states + 1 Canada) | From $99 standard; $179 signature at sampled club | 12.4 (149 visits/member/year in 2025) | NPD | NPD | Corporate-owned premium athletic country club | High | Life Time 10-Ks, Q2 2025 PR, pricing page |
+| 9 | 24 Hour Fitness | Official nationwide club count / large-box presence | NPD | NPD | NPD | 300+ clubs nationwide | Varies; annual fee $69; prepaid promos visible | NPD | NPD | NPD | Corporate-operated large-box subscription gym | High | 24 Hour official memberships / home / press |
+| 10 | EōS Fitness | 2023–2025 disclosed members + 200+ locations/open pipeline | 1.0M+ | NPD | 1.5M+ | 200+ open or on the way | $9.99–$39.99 depending on club format; annual fee applies | NPD | NPD | NPD | Corporate-led HVLP | High | EōS 2023/2025 PRs + pricing pages |
+| 11 | Workout Anytime | Official nationwide location count | NPD | NPD | NPD | 200+ nationwide | $19 basic / $29 premium / $39 family premium examples | NPD | NPD | NPD | Franchise, 24/7 value gym | High | Workout Anytime locations + membership examples |
+| 12 | Retro Fitness | Official open/in-development footprint | NPD | NPD | NPD | 200+ open or in development | From $24.99 | NPD | NPD | NPD | Franchise, value gym | High | Retro why-retro / location tools |
+| 13 | Gold’s Gym | Current global members + club network; U.S. count not publicly broken out | NPD | NPD | NPD | U.S. NPD; 700+ G | Varies by market | NPD | NPD | NPD | Hybrid franchise + corporate, full-service / strength-led | Medium | Gold’s scale cited in current partner/case-study and media sources |
+| 14 | Snap Fitness | Official global gym + member network; U.S. count not broken out | 1.0M+ G | NPD | NPD | U.S. NPD; 1,000+ G | Varies by club | NPD | NPD | NPD | Franchise, 24/7 neighborhood gym | High | Snap official franchise/blog sources |
+| 15 | F45 Training | Official global gym + member network; boutique studio scale | NPD | NPD | NPD | U.S. NPD; 2,000 G gyms | Varies by studio; trial promos visible | NPD | NPD | NPD | Franchise, boutique functional training | High | F45 official site / FAQ / promotions |
+| 16 | Burn Boot Camp | Awarded franchise footprint + 2025 growth | NPD | NPD | NPD | 400+ awarded franchise locations | Varies by location | NPD | NPD | NPD | Franchise, boutique group strength / women-skewed community positioning | High | Burn about / memberships / 2025 growth PR |
+| 17 | Equinox | Official 100+ clubs + premium pricing power | NPD | NPD | NPD | 100+ clubs worldwide | ~$205–$395/mo reported; initiation often $300–$500 value, though promos may waive it | NPD | NPD | NPD | Corporate-owned luxury fitness club | Medium | Equinox official club network + pricing reporting / corporate offer pages |
+| 18 | Blink Fitness | Reuters-reported U.S. gyms + members in bankruptcy context | NPD | 443,000 | NPD | ~100 gyms | $15–$45 | NPD | NPD | NPD | Corporate low-cost gym | Medium | Reuters bankruptcy coverage |
+| 19 | VASA Fitness | Official large-club regional footprint | NPD | NPD | NPD | 68 locations in 2025; 72+ current site | $14.99 basic / $24.99 fitness | NPD | NPD | NPD | Corporate-owned value full-service club | High | VASA official press + locations + pricing |
+| 20 | Chuze Fitness | Official existing-location count + value pricing | NPD | NPD | NPD | 57 existing locations in 2025 | From $9.99; annual fee + processing fee apply | NPD | NPD | NPD | Corporate-owned value full-service club | High | Chuze official openings / memberships / FAQs |`,
+      jp: `| Rank | Brand | Japanese Name | Ranking Basis | Members 2023 | Members 2024 | Members 2025 | Japan Locations | Monthly Fee | Visit Frequency / Month | Male % | Female % | Main Age Groups | Primary Persona | Business Model | Source Reliability | Sources |
+|---|---|---|---|---:|---:|---:|---|---|---|---:|---:|---|---|---|---|---|
+| 1 | chocoZAP | チョコザップ | Disclosed members + massive national footprint | NPD | 1.10m | 1.35m | ~1,800 | ¥3,278 | NPD | NPD | NPD | 20–49，初學者占比極高 | Convenience beginner | Corporate-owned → hybrid FC rollout | High | Official IR / official LP / industry summary |
+| 2 | Curves | カーブス | Disclosed members + 2,000-store women-only footprint | 777k | 817k | 908k–915k | 2,000+ | ¥6,820–8,800 | NPD | 0 | 100 | 40–70+，50+ core | Women-only health management | Franchise-heavy | High | Official price / integrated report / official PR |
+| 3 | Anytime Fitness | エニタイムフィットネス | Disclosed members + 1,200-store 24h footprint | 800k | 916k | 1.00m | 1,200+ | Store-specific；typ. ¥7k–10k | NPD | 80 | 20 | 20–40 代中心；20–40 代占 84.1% | 24h convenience strength | Hybrid franchise + direct | High | FFJ official deck / official PR / official site |
+| 4 | Renaissance | ルネサンス | Domestic direct members partially disclosed + merged national footprint | NPD | 441,567* | NPD | 282 facilities** | Varies by club / plan | NPD | NPD | NPD | 30–60+，家庭與健康管理 | Comprehensive club / corporate wellness | Corporate-owned / hybrid | High | Official H1 deck / merger PR |
+| 5 | Central Sports | セントラルスポーツ | Disclosed member trend + large facility network | NPD | 338k | 350k | 257 network / 99 clubs | Rep. ¥8,140–15,620 | NPD | NPD | NPD | 家庭、成人、長者 | Comprehensive + schools | Corporate-owned + entrusted | High | Official decks / official price pages |
+| 6 | FIT-EASY | フィットイージー | Disclosed members + fast-growing 24h footprint | NPD | NPD | 200k | 256 | Rep. ¥7,678 | NPD | NPD | NPD | 20–50，廣泛大眾 | Value 24h + amusement fitness | Franchise-heavy | High | Official company overview / official PR |
+| 7 | LifeFit | ライフフィット | Disclosed active members + app-first 24h expansion | NPD | NPD | 100k active | 320 current | ¥3,058〜 | NPD | NPD | NPD | 20–40，低價入門 | App-first budget beginner | Hybrid direct + franchise | High | Official site / official PR / capital alliance PR |
+| 8 | JOYFIT | ジョイフィット | National footprint + multi-brand regional penetration | NPD | NPD | NPD | 220–230+ | ¥4,378–7,678（代表方案） | NPD | NPD | NPD | 20–50+，地方城市廣泛 | Regional value gym user | Franchise-heavy | High | Official brand site / official club page / official price example |
+| 9 | FIT PLACE24 | フィットプレイス24 | Disclosed members + rapid expansion, latest store total not uniformly disclosed | NPD | NPD | 200k | NPD（>120 pipeline disclosed end-2024） | ¥3,278–6,578 | NPD | NPD | NPD | 20–40，器材導向 | Budget heavy-lifting 24h | Direct + franchise | High | Official PR / official pricing pages |
+| 10 | AXTOS | アクトス | Large suburban footprint + regional dominance | NPD | NPD | NPD | 175 | Rep. ¥5,170–13,750 | NPD | NPD | NPD | 家庭、地方城市、學校客群 | Suburban comprehensive value | Corporate + FC | Medium | Company / store pages / industry ranking |
+| 11 | Konami Sports Club | コナミスポーツクラブ | Revenue + legacy national brand + location ranking | NPD | NPD | NPD | ~138 | ¥7,580–12,680+ | NPD | NPD | NPD | 30–60+，泳池/溫浴/企業會員 | Premium comprehensive club | Corporate-owned | Medium | Official pricing / industry ranking / official campaign PR |
+| 12 | Tipness | ティップネス | National direct stores + FASTGYM24 operator scale | NPD | NPD | NPD | 144 direct (+3 FC, +10 entrusted) | Varies by club / plan | NPD | NPD | NPD | 都會上班族、家庭、課程愛好者 | Urban comprehensive + 24h operator | Corporate-owned | High | Official company profile / plan page / DX case |
+| 13 | World+Gym | ワールドプラスジム | National regional 24h footprint | NPD | NPD | NPD | ~160 | ¥6,570 / ¥8,800 | NPD | NPD | NPD | 18–40，地方低價健身 | Unmanned machine-focused | Franchise-heavy | Medium | Official pricing / official PR / official company page |
+| 14 | FiT24 | FiT24 | Large national 24h chain; exact latest total not centrally disclosed in retrieved sources | NPD | NPD | NPD | 100+（inferred from official store search） | ¥7,678〜 | NPD | NPD | NPD | 郊區車行客、重視淋浴與體組成 | Suburban 24h convenience | Corporate-owned | Medium | Official site / store search / ticket pages |
+| 15 | Holiday Sports Club | ホリデイスポーツクラブ | Large comprehensive-club footprint outside core metros | NPD | NPD | NPD | 97–99 | ¥7,700–9,570（代表店） | NPD | NPD | NPD | 30–60+，初學者與家庭 | Beginner-friendly comprehensive | Corporate-owned | High | Official IR / official store fee pages |
+| 16 | Gold’s Gym Japan | ゴールドジム | Strength-focused national footprint + premium brand position | NPD | NPD | NPD | ~112 | Varies by club | NPD | NPD | NPD | 20–50，力量訓練者 | Serious strength training regular | Licensed / franchise style | Medium | Industry ranking / official store list / customer-satisfaction ranking |
+| 17 | Sports Club NAS | スポーツクラブNAS | Legacy comprehensive operator + national footprint | NPD | NPD | NPD | 64 | Rep. ¥10,180–13,920+ | NPD | NPD | NPD | 家庭、企業福利、熟齡族 | Wellness-oriented comprehensive | Corporate-owned | High | Company profile / official fee pages / official site |
+| 18 | COSPA | コ・ス・パ | Kansai regional operator with comprehensive + 24h add-on estate | NPD | NPD | NPD | 21 comprehensive / 49 incl. FITBASE24 | ¥4,510–15,950 | NPD | NPD | NPD | 關西家庭與 24h 附加用戶 | Regional comprehensive hybrid | Corporate-owned | High | Official history / official fee pages / industry ranking |
+| 19 | Megalos | メガロス | Urban premium / lifestyle full-service chain | NPD | NPD | NPD | 26 comprehensive / ~40 total | ¥6,985–10,758 | NPD | NPD | NPD | 20–40，都會健康生活族 | Urban comprehensive / lifestyle | Corporate-owned | High | Official homepage / official price pages / industry ranking |
+| 20 | JEXER | ジェクサー | Station-based multi-format network in JR East ecosystem | NPD | NPD | NPD | 13 comprehensive / 18 incl. light gyms | Varies by club | NPD | NPD | NPD | 通勤族、車站生活圈會員 | Commuter convenience club | Corporate-owned | Medium | Industry ranking / official corporate facility page |`,
+      th: `| Rank | Brand | Thai Name | Operating Entity | Ranking Basis | Members 2023 | Members 2024 | Members 2025 | Thailand Locations | Major Cities | Monthly Fee | Visit Frequency / Month | Male % | Female % | Main Age Groups | Primary Persona | Business Model | Source Reliability | Sources |
+|---|---|---|---|---|---:|---:|---:|---|---|---|---|---:|---:|---|---|---|---|---|
+| 1 | Fitness First Thailand | ฟิตเนส เฟิร์ส | Evolution Wellness (Thailand) Ltd. | 公開 active members + network size + revenue | NPD | NPD | 65,000 active | 33 FF / 35 incl. Celebrity | Bangkok, Khon Kaen, Udon Thani, Nakhon Ratchasima, Chonburi, Rayong | ฿2,200–3,000 | 7.6 | NPD | NPD | 25–35 core; avg 34; teens & seniors growing | Premium full-service urban professionals | Corporate-owned; membership + PT + classes + FITPASS | High | Fitness First Thailand sources |
+| 2 | Jetts Thailand | เจ็ทส์ ฟิตเนส | Fitness & Lifestyle Group Thailand | 門店數 + 12 省覆蓋 + 新店吸納力 | NPD | NPD | NPD | 50 clubs | Bangkok + 12 provinces incl. Nakhon Sawan, Nakhon Pathom; Chiang Mai pipeline in 2024 | NPD | NPD | NPD | NPD | Est. 20–39 | Affordable 24-hour urban / suburban gym user | Corporate-owned; 24/7 subscription + PT + GX | High | Jetts Thailand sources |
+| 3 | Anytime Fitness Thailand | เอนี่ไทม์ ฟิตเนส | Anytime Fitness Thailand / franchised network | 19 gyms official + 24/7 global access | NPD | NPD | NPD | 19 gyms | Bangkok metro and surrounding suburbs | ~฿1,650; promo as low as ~฿1,242/mo | NPD | NPD | NPD | Est. 20–44 | Convenience-led 24/7 commuter member | Franchise; 24/7 membership + AF Connect + coaching | High / Medium | Anytime Fitness Thailand sources |
+| 4 | FITFAC Muaythai Academy | ฟิตแฟค มวยไทย | FITFAC Muaythai Academy | 11 Bangkok locations + category leadership in weight-loss Muay Thai | NPD | NPD | NPD | 11 locations | Bangkok, Nonthaburi, Pathum Thani fringe | Entry from ~฿2,000/mo; private ฿1,790/session; packs to ฿38,990/45 sessions | NPD | NPD | NPD | Est. 20–39 | Transformation / weight-loss / beginner Muay Thai | Multi-site; group class + PT + program packages | High / Medium | FITFAC sources |
+| 5 | Fitness24Seven Thailand | ฟิตเนส24เซเว่น | Fitness24Seven (Thailand) Co., Ltd. | 8 locations + fully transparent national pricing | NPD | NPD | NPD | 8 locations | Bangkok, Samut Prakan | ฿1,399/mo; ฿7,999/6m; ฿14,999/12m | NPD | NPD | NPD | Est. 20–39 | Budget 24/7 urban value seeker | Corporate-owned; low-cost subscription + GX + women’s gym | High | Fitness24Seven Thailand sources |
+| 6 | Virgin Active Thailand | เวอร์จิ้น แอ็คทีฟ | Virgin Active Thailand | Premium club network + wellness positioning + hybrid | NPD | NPD | NPD | 8 clubs | Bangkok CBD / premium mall districts | Quote-based; membership types include Once-a-Weeker, Goal Getter, Long Termer | NPD | NPD | NPD | Est. 25–44 | Premium wellness seeker / expat / lifestyle member | Corporate-owned; premium membership + PT + digital + recovery | Medium | Virgin Active Thailand sources |
+| 7 | Fitness7 | ฟิตเนสเซเว่น | Fitness7 Thailand | Official 24/7 branch pages + transparent value pricing | NPD | NPD | NPD | 至少 7 個官方索引據點 | Bangkok, Nonthaburi, Pattaya, Eastern corridor | ฿1,600/mo; ฿350 day pass; ฿14,400/12m | NPD | NPD | NPD | Est. 20–39 | Low-price 24/7 strength + boxing regular | Corporate-owned; low-cost membership + freelance trainer friendly | High | Fitness7 Thailand sources |
+| 8 | WE Fitness Society | วี ฟิตเนส โซไซตี้ | WE Fitness Society | Officially >5,000 classes/month; multi-club network, but exact current club count not consistently disclosed in accessible pages | NPD | NPD | NPD | NPD | Greater Bangkok | NPD | NPD | NPD | NPD | Est. 25–44 | Lifestyle class user / PT-upgrade member | Membership + PT + rewards/app ecosystem | Medium | WE Fitness Society sources |
+| 9 | Absolute You | แอ็บโซลูท ยู | Absolute You | Bangkok boutique network; ClassPass city guide referenced 15 studios | NPD | NPD | NPD | 15 studios cited in Bangkok city guide | Bangkok | Package-based / class-based | NPD | NPD | NPD | Est. 25–44 | Boutique yoga / cycling / pilates enthusiast | Studio network; class package / membership | Medium | Absolute You sources |
+| 10 | Fitwhey Gym | ฟิตเวย์ยิม | FITWHEY Co., Ltd. | 4 locations + gym–supplement ecosystem | NPD | NPD | NPD | 4 locations | Bangkok, Chiang Rai | ฿1,300/mo typical; promo from ฿999; long-term packages to ฿13,000 | NPD | NPD | NPD | Est. 18–39 | Strength / bodybuilding / value-minded regular | Membership + supplements + classes | High / Medium | Fitwhey sources |
+| 11 | Celebrity Fitness Thailand | เซเลบริตี้ ฟิตเนส | Evolution Wellness (Thailand) Ltd. | Brand within EW network; current Thailand footprint disclosed inside EW article | NPD | NPD | NPD | 2 clubs current | Bangkok, Rayong | NPD | NPD | NPD | NPD | Est. 20–39 | Fun / social / class-led urban member | Corporate-owned; membership + classes + dual-access options | High / Medium | Celebrity Fitness sources |
+| 12 | ClassPass Thailand | คลาสพาส | Mindbody ClassPass | Thailand-wide digital marketplace breadth; Bangkok + Thailand search index; Phuket activation | NPD | NPD | NPD | Digital platform | Bangkok; Thailand-wide index; Phuket highlighted | US$19–149/mo credit plans | Plan-dependent | NPD | NPD | Est. 20–39 | Variety-seeking hybrid fitness user | App subscription / credit marketplace / B2B partner platform | High / Medium | ClassPass Thailand sources |
+| 13 | Physique 57 Bangkok | ฟิสิค 57 | Physique 57 Bangkok | Official packages page shows Erawan / Sukhumvit 49 / Sathorn studio set | NPD | NPD | NPD | 3 confirmed studio names on official packages page | Bangkok CBD | Package-based; numeric prices not readable in accessible snippet | NPD | NPD | NPD | Est. 25–44 | Female-skewed barre / body-sculpting user | Boutique studio; class package | Medium | Physique 57 sources |
+| 14 | Yoga Elements | โยคะ อิลิเมนต์ | Yoga Elements Studio | Well-known yoga specialist in Chidlom; strong expat visibility | NPD | NPD | NPD | 1 studio | Bangkok (Chidlom) | Current price NPD | NPD | NPD | NPD | Est. 25–49 | Expat / mindful wellness / yoga regular | Boutique yoga studio; class package / workshops / teacher training | Medium | Yoga Elements sources |
+| 15 | The LAB Thailand | เดอะ แล็บ | The LAB | Bangkok performance boutique; public trial / session offer visible | NPD | NPD | NPD | 1 Bangkok site | Bangkok | ฿2,500 / 3 sessions; no monthly membership shown in public snippet | NPD | NPD | NPD | Est. 25–44 | Expat / high-intensity functional / coached strength user | Boutique; session pack + coached training | Medium | The LAB sources |
+| 16 | RSM Academy | อาร์เอสเอ็ม อะคาเดมี | RSM Academy | Rajadamnern-certified Muay Thai school; Asoke location and public class pricing | NPD | NPD | NPD | 1 site | Bangkok (Asoke) | ~฿550 beginner class | NPD | NPD | NPD | Est. 18–39 | Technique-focused Muay Thai learner / expat / tourist | Class-based + private training + kids class | Medium | RSM Academy sources |
+| 17 | ENCORE Training Club | ENCORE | ENCORE | Strong digital marketplace traction: 17,500+ ratings on ClassPass | NPD | NPD | NPD | 1 Bangkok club shown | Bangkok (Sathon) | NPD | NPD | NPD | NPD | Est. 20–39 | Hybrid / CrossFit-adjacent / coached conditioning member | Boutique hybrid studio | Medium | ENCORE sources |
+| 18 | Iron Hive Gym | ไอรอน ไฮฟ์ | Iron Hive Gym | Powerlifting specialist with 25,000+ ratings on ClassPass listing | NPD | NPD | NPD | 1 Bangkok club shown | Bangkok (Phra Khanong / Sukhumvit area) | NPD | NPD | NPD | NPD | Est. 20–39 | Strength / powerlifting regular | Boutique strength gym | Medium | Iron Hive sources |
+| 19 | Bangkok Fight Lab | บางกอก ไฟต์ แล็บ | Bangkok Fight Lab | Official specialist MMA / BJJ / Muay Thai gym in Bangkok | NPD | NPD | NPD | 1 site | Bangkok | NPD | NPD | NPD | NPD | Est. 20–39 | Combat-sport enthusiast / expat fighter community | Specialist martial arts gym | Medium / High | Bangkok Fight Lab sources |
+| 20 | BASE Bangkok | เบส แบงค็อก | BASE Bangkok | Bangkok boutique HIIT visibility through ClassPass Bangkok city guide | NPD | NPD | NPD | Bangkok-focused; exact current count NPD | Bangkok | Package-based / class-based | NPD | NPD | NPD | Est. 20–39 | Urban HIIT / social boutique member | Boutique studio; class package | Medium | BASE Bangkok sources |`,
+      tw: `| Rank | Brand | Local Name | Operating Entity | Ranking Basis | Members 2023 | Members 2024 | Members 2025 | Locations | Major Cities | Monthly Fee | Visit Frequency / Month | Male % | Female % | Main Age Groups | Primary Persona | Business Model | Source Reliability | Sources |
+|---|---|---|---|---|---:|---:|---:|---:|---|---|---|---:|---:|---|---|---|---|---|
+| 1 | World Gym | 世界健身俱樂部 | 世界健身事業 / World Fitness-KY | 會員數、據點數、營收規模第一 | 未揭露 | 約 47 萬活躍/會員基礎資料見法說 | 約 50 萬 | 135+ | 全台主要城市、離島 | 約 NT$588–1,788+，依館型/區域 | 4–8 次，推估 | 50–55% 推估 | 45–50% 推估 | 20–54 | 都會上班族、學生、家庭、中高齡 | 直營為主、訂閱、教練課、線上入會 | High | https://investor.worldgymtaiwan.com/files/uploads/financials/WFSL%20Press%20Release_2025-02_CH.pdf |
+| 2 | Fitness Factory | 健身工廠 | 柏文健康事業股份有限公司 | 公開會員數與上市櫃資訊 | 約 25.3 萬 | 30 萬 | 35 萬，2025/9 | 82，2025/9；2025 年底規劃 85–86 | 全台主要城市 | 約 NT$988–1,588+，推估；月繳制 | 5–8 次，推估 | 50–55% 推估 | 45–50% 推估 | 25–54 | 穩定月繳會員、重訓/有氧/教練課客群 | 直營、月繳、教練課、複合運動服務 | High | https://www.powerwindhealth.com.tw/upload/2025_07_23/7_20250723181651has21frAm1.pdf |
+| 3 | Curves | 可爾姿女性30分鐘環狀運動 | Curves Taiwan / 加盟體系 | 女性會員數、店數、加盟規模 | 未揭露 | 未揭露 | 約 5 萬女性會員可查；店數約 140 | 約 140 | 全台社區商圈 | 約 NT$1,200–2,000，推估 | 8–12 次，推估 | 0% | 100% | 35–65+ | 女性、媽媽、中高齡、減重與健康管理 | 加盟、女性專屬、月費、體組成追蹤 | Medium–High | https://www.curves.com.tw/ |
+| 4 | True Yoga / True Fitness | 全真瑜珈健身 | 全真概念健康事業 | 2025 前仍為大型瑜珈/健身連鎖；2025/10 停業 | 未揭露 | 未揭露 | 停業前萬名會員級；歷史高峰 6 萬 | 2025/7 約 14 | 台北、新北、台中等 | 約 NT$2,000–4,000+，推估 | 4–10 次，推估 | 20–30% 推估 | 70–80% 推估 | 25–54 | 都會女性、瑜伽、皮拉提斯、精品健身 | 會員制、課程、教練課；已停業 | Medium | https://www.knews.com.tw/news/7B75107D2A51166DC0974F586D8802B2 |
+| 5 | BEING sport / BEING fit | 統一佳佳 / BEING fit | 統一佳佳股份有限公司 | 統一集團背景、據點與低價訂閱 | 未揭露 | 未揭露 | 未揭露 | 10，2025/7 | 台北、新北、台中 | BEING fit 訂閱 NT$711；單次 NT$150 | 4–8 次，推估 | 45–55% 推估 | 45–55% 推估 | 18–44 | 低價彈性、年輕上班族、OPENPOINT 會員 | 直營、訂閱、單次、點數整合 | High | https://www.beingfit.com.tw/ |
+| 6 | Genghis Khan Fitness | 成吉思汗健身俱樂部 | 成吉思汗相關公司 | 重訓品牌能見度、24 小時、8 館 | 未揭露 | 未揭露 | 未揭露 | 8 | 台北、新北、桃園、台中、高雄 | 約 NT$1,000–1,800，推估 | 6–10 次，推估 | 65–75% 推估 | 25–35% 推估 | 20–44 | 重訓、健力、硬派健身、男性為主 | 直營、月費、教練課、24 小時 | High | https://www.gkfitness.com.tw/ |
+| 7 | Anytime Fitness | Anytime Fitness 台灣 | Inspire Brands Asia / 台灣區域代理 | 24 小時全球連鎖、台灣展店中 | 未揭露 | 未揭露 | 未揭露 | 7+，2024–2025 資料 | 台北、新北、新竹等 | 約 NT$1,200–1,800，推估 | 5–8 次，推估 | 55–60% 推估 | 40–45% 推估 | 20–44 | 24 小時、商務人士、外籍人士 | 加盟、24 小時、全球通用會員 | Medium | https://www.anytimefitness.com/ |
+| 8 | Hypercore Fitness | 超核心健身中心 | Hypercore Fitness | 都會低價/彈性健身品牌、拳擊與重訓 | 未揭露 | 未揭露 | 未揭露 | 約 4–6，推估 | 大台北 | 月費約 NT$688–1,200+；單次約 NT$200 推估 | 4–8 次 | 55–65% 推估 | 35–45% 推估 | 20–44 | 年輕白領、重訓、拳擊、免綁約需求 | 月付、教練課、單次/短期 | Medium | https://hypercore.com.tw/en/home |
+| 9 | More Fit | More Fit 健身房 | More Fit | 分鐘制/免綁約、自由教練場租 | 未揭露 | 未揭露 | 未揭露 | 5 | 台北、新北 | 單次/分鐘制；日票約 NT$300 推估 | 3–8 次 | 50–60% 推估 | 40–50% 推估 | 20–44 | 自由教練、短期客、彈性健身 | 單次、分鐘制、場租、教練課 | High | https://morefit.com.tw/ |
+| 10 | HRC Dance Studio | HRC 街舞教室 | HRC Dance Studio | 全台大型街舞教室、課程數 | 未揭露 | 未揭露 | 未揭露 | 5–6 | 台北、新北、台中、林口 | 點數制；單堂/點數方案 | 4–12 次 | 35–45% 推估 | 55–65% 推估 | 15–34 | Z 世代、舞蹈、K-pop、街舞族群 | 點數制、課程包、線上課程 | High | https://www.hrc.com.tw/ |
+| 11 | UFC GYM Taiwan | UFC GYM 台灣 | Life Wellness / UFC GYM Taiwan | 格鬥健身國際品牌 | 未揭露 | 未揭露 | 未揭露 | 約 3–4，推估 | 台北都會區 | 約 NT$2,000–4,000，推估 | 4–8 次 | 55–65% 推估 | 35–45% 推估 | 20–44 | 格鬥、拳擊、MMA、功能性訓練 | 會員、團課、PT、格鬥課 | Medium–High | https://www.ufcgym.com.tw/locale/en |
+| 12 | SPACE CYCLE | SPACE CYCLE | SPACE CYCLE | 精品飛輪/瑜珈/舞蹈團課品牌 | 未揭露 | 未揭露 | 未揭露 | 約 2–3，推估 | 台北 | 課包制，單堂高單價，推估 | 4–8 次 | 25–35% 推估 | 65–75% 推估 | 20–39 | 精品團課、女性白領、社群打卡 | 課包、精品團課、品牌合作 | Medium | https://www.spacecycle.com/ |
+| 13 | F45 Training Taiwan | F45 台灣 | F45 Training Taiwan | 國際功能性團課品牌；台北 2 館 | 未揭露 | 未揭露 | 未揭露 | 2 | 台北內湖、大安 | 一週體驗 NT$700–999；月費高單價推估 | 8–12 次 | 45–55% 推估 | 45–55% 推估 | 25–44 | 忙碌白領、HIIT、外籍人士 | 加盟、團課訂閱、App 預約 | High | https://f45.com.tw/ |
+| 14 | 300 Fitness Club | 三百壯士俱樂部 | 三百壯士相關公司 | 曾為知名連鎖，2025 倒閉/停業事件 | 未揭露 | 未揭露 | 停業 | 未確定 | 大台北等 | 未揭露 | 未揭露 | 55–65% 推估 | 35–45% 推估 | 20–44 | 重訓、平價健身 | 會員制；已出現營運風險 | Low–Medium | https://www.managertoday.com.tw/articles/view/71183 |
+| 15 | Formosa Fitness | 福爾摩沙健身 | Formosa Fitness | 外籍人士與教練工作室能見度 | 未揭露 | 未揭露 | 未揭露 | 1–2 | 台北 | 高單價 PT/小班，推估 | 4–8 次 | 50–60% 推估 | 40–50% 推估 | 25–54 | 外籍人士、英語教練、功能訓練 | PT、小班課、社群 | Low–Medium | https://www.formosafitness.com/ |
+| 16 | PEETA Fitness | PEETA / Peeta 葛格健身 | PEETA Fitness | 健身內容、教練與社群導流 | 未揭露 | 未揭露 | 未揭露 | 1–2 | 台北 | PT/課程包，高單價推估 | 4–8 次 | 55–65% 推估 | 35–45% 推估 | 18–39 | 社群粉絲、增肌減脂、教練課 | 教練課、內容導流、社群電商 | Low–Medium | https://www.peeta.tw/ |
+| 17 | Project Fit | Project Fit | Project Fit | 都會小型功能性/重訓工作室 | 未揭露 | 未揭露 | 未揭露 | 1–2 | 台北 | 單次/課包，推估 | 4–8 次 | 50–60% 推估 | 40–50% 推估 | 25–44 | 小班、重訓、自主訓練 | 課包、場地、教練課 | Low | — |
+| 18 | Air Fitness | Air Fitness | Air Fitness | 短期/日票健身需求能見度 | 未揭露 | 未揭露 | 未揭露 | 1–2 | 台北西門等 | 日票約 NT$200 推估 | 2–6 次 | 50–60% 推估 | 40–50% 推估 | 18–39 | 旅客、短期客、免綁約 | 日票、彈性入場 | Low | — |
+| 19 | Club R Fitness | CLUB.R 健身俱樂部 | CLUB.R | 淡水區域型、低價彈性 | 未揭露 | 未揭露 | 未揭露 | 1 | 新北淡水 | 約 NT$50/70 分、NT$100 不限時，社群資訊 | 2–8 次 | 50–60% 推估 | 40–50% 推估 | 18–44 | 學生、區域居民、低價自主訓練 | 單次/計時 | Low | — |
+| 20 | Public Sports Centers | 國民運動中心健身房 | 各縣市政府委外營運商 | 高覆蓋、低價、使用人次大；非單一品牌 | 未揭露 | 未揭露 | 未揭露 | 多縣市、多館 | 全台都會區 | 常見 NT$50/小時 | 2–8 次 | 50–55% 推估 | 45–50% 推估 | 全齡 | 價格敏感、銀髮、學生、社區居民 | 政府委外、按次/課程 | Medium | https://www.edu.tw/News_Content.aspx?n=9E7AC85F1954DDA8&s=78CC6B6EC6C1E338 |`,
+      in: `| Rank | Brand | Operating Entity | Ranking Basis | Members 2023 | Members 2024 | Members 2025 | India Locations | Major Cities | Monthly Fee | Visit Frequency / Month | Male % | Female % | Main Age Groups | Primary Persona | Business Model | Source Reliability | Sources |
+|---|---|---|---|---|---|---|---|---|---|---|---:|---:|---|---|---|---|---|
+| 1 | cult.fit | Curefit Healthcare Pvt. Ltd. | 580+ gyms, 50+ cities, 5M MAU, 1M+ paid customers | 未公開 | 未公開 | 1M+ paid customers / 5M MAU | 580+ gyms | Bengaluru, Delhi NCR, Mumbai, Hyderabad, Chennai, Pune + 50+ cities | 約 ₹695–3,850/月 | Est. 10–14 | 55 | 45 | 18–24, 25–34, 35–44 | 都市白領 hybrid 健身族 | Hybrid subscription + franchise + corporate wellness | High | cult.fit sources |
+| 2 | Healthify | HealthifyMe Wellness | 40M+ users, 300+ cities, 55% female, tier-2/3/4 reach | 未公開 | 40M+ users | 約 45M global users | Online / 300+ cities | Pan-India; 60% users in Tier 2/3/4 towns | Freemium；付費 coaching 價格未統一公開 | Est. 12–20 digital interactions/workouts | 45 | 55 | 25–34, 35–44, 18–24 | 減重 / 代謝健康數位用戶 | Freemium + subscription + AI coaching + device bundles | High | Healthify sources |
+| 3 | Anytime Fitness India | Anytime Fitness India | 175+ gyms in India | 未公開 | 未公開 | 未公開 | 175+ gyms | Delhi NCR, Mumbai, Bengaluru, Hyderabad, Chennai, Pune, Kolkata | 約 ₹2,500–5,500/月 | Est. 8–12 | 60 | 40 | 25–34, 35–44, 18–24 | 便利導向 premium 24/7 會員 | Franchise + subscription + PT + app coaching | Medium | Anytime Fitness India sources |
+| 4 | Gold’s Gym India | Gold’s Gym India | 150+ active clubs, 95+ cities, 25 states | 未公開 | 未公開 | 未公開 | 150+ clubs | Delhi NCR, Mumbai, Bengaluru, Hyderabad, Chennai, Pune, Kolkata + 95+ cities | 約 ₹1,800–4,000/月 | Est. 8–12 | 65 | 35 | 18–24, 25–34, 35–44 | 重訓 / 健體 / PT 導向會員 | Franchise + PT + group programs + corporate | Medium-High | Gold’s Gym India sources |
+| 5 | Fitternity | Fitternity; acquired by Curefit in 2021 | 10M+ users, 12,000+ partnered gyms/studios, multi-city network | 未公開 | 未公開 | 10M+ users（平台） | 12,000+ partner centers | Mumbai, Pune, Bengaluru, Hyderabad, Delhi NCR, Ahmedabad, Jaipur, Chandigarh 等 | 價格依 OnePass / class package 而異，未統一公開 | Est. 4–10 booked sessions/workouts | 55 | 45 | 23–34, 35–44 | 彈性跨館 / corporate 福利用戶 | Marketplace / aggregator + subscription | Medium-Low | Fitternity sources |
+| 6 | GOQii | GOQii Inc. | 6M app users in India Fit dataset; wearable + coaching ecosystem | 未公開 | 6M app users | 未公開 | Online / pan-India | Pan-India | 價格依 device + plan 而異，未統一公開 | Est. 16–25 tracked days | 50 | 50 | 25–34, 35–44, 45–54 | 預防醫療 / wearable / corporate wellness 用戶 | Device + subscription coaching + health services | Medium-High | GOQii sources |
+| 7 | WTF Gyms | WTF Gyms / WTF Fitness | 100+ locations, app + AI assistant, NCR-heavy chain | 未公開 | 未公開 | 未公開 | 100+ locations | Noida, Gurugram, Faridabad, Delhi, Dwarka, Ghaziabad, Rohini 等 | Starting ₹999/月；促銷可低至 ₹599–790 | Est. 8–12 | 65 | 35 | 18–24, 25–34 | 年輕價格敏感型健身族 | Chain + tech layer + AI assistant + subscription | Medium | WTF Gyms sources |
+| 8 | SLAM Lifestyle & Fitness Studio | SLAM Fitness Studio | 100th outlet claim on official social; Chennai-led franchise scale | 未公開 | 未公開 | 未公開 | 100 outlets claim | Chennai metro, Trichy 等南印度城市 | 年費常見 ₹9,999–12,999；月費約 ₹2,900 起 | Est. 8–12 | 60 | 40 | 18–24, 25–34 | 社區型轉型 / 減脂會員 | Franchise chain + PT + transformation packages | Low-Medium | SLAM sources |
+| 9 | SARVA | Sarva Yoga Studios | 70+ studios, 40 cities; older public member figure 55K at 70 centres | 未公開 | 未公開 | 未公開 | 70+ studios | Mumbai, Chennai, Bengaluru, Delhi NCR, Pune + 40 cities | Studio / app pricing未統一公開 | Est. 4–8 | 35 | 65 | 25–34, 35–44, 45–54 | 女性 wellness / yoga / stress management | Franchise studio + app + TTC + digital classes | Medium | SARVA sources |
+| 10 | Snap Fitness India | Snap Fitness India / Force Fitness India | 60+ clubs across major Indian cities | 未公開 | 未公開 | 未公開 | 60+ clubs | Bengaluru, Delhi NCR, Chennai, Hyderabad, Mumbai, Pune, Lucknow, Vadodara, Guwahati | 約 ₹2,000–3,500/月 | Est. 8–12 | 60 | 40 | 25–34, 35–44 | 中價位 24/7 convenience user | Franchise + membership + PT | Medium-Low | Snap Fitness India sources |
+| 11 | MultiFit | MultiFit | 30+ centres, 11 cities, 100k+ members, 450+ trainers | 未公開 | 未公開 | 100k+ members | 30+ centres | Pune, Mumbai, Delhi, Jaipur 等 11 cities | 約 ₹1,600–5,900/月 | Est. 8–12 | 55 | 45 | 20–29, 30–39 | 社群型 functional / premium-lite 會員 | Chain + franchise / operator mix + classes + PT | Medium-High | MultiFit sources |
+| 12 | ABS Fitness & Wellness Club | ABS Fitness & Wellness Club | 27 listed clubs + 4 new clubs announced Jan 2026 | 未公開 | 未公開 | 未公開 | 27 listed + 4 announced | Pune, Mumbai, Kolhapur, Nashik, Ahilyanagar, Sambhaji Nagar | 約 ₹1,390/月；年費多在 ₹8,000–16,000 | Est. 10–14 | 65 | 35 | 18–24, 25–34 | 成果導向 PT / 減脂塑形用戶 | Franchise + PT + monthly plan + challenge | Medium | ABS Fitness & Wellness Club sources |
+| 13 | Ozone Clubs | Ozone Spa Pvt. Ltd. | 25 premium gyms/salons/spas | 未公開 | 未公開 | 未公開 | 25 premium gyms | Delhi, Gurugram, Hyderabad/Telangana, Rajasthan, Punjab | 約 ₹3,500–6,500/月 | Est. 6–10 | 50 | 50 | 25–34, 35–44, 45–54 | 高收入 premium wellness seeker | Premium chain + spa/salon + corporate + franchise | Medium | Ozone Clubs sources |
+| 14 | Plus Fitness India | SARRANI WELLNESS LLP / Plus Fitness India | 官方列示 13 gyms；24/7 國際加盟模式 | 未公開 | 未公開 | 未公開 | 13 gyms | Mumbai/Navi Mumbai, Ahmedabad, Morbi, Gurugram | 約 ₹1,000–1,250/月 | Est. 8–12 | 60 | 40 | 21–30, 31–40 | 可負擔 24/7 都會 / 外圍城市會員 | Franchise + subscription + PT + app | Medium-High | Plus Fitness India sources |
+| 15 | Fitness First India | Fitness First India / RYK Ventures | 官方可辨識 11 clubs；premium metro presence | 未公開 | 未公開 | 未公開 | 11 clubs | Delhi NCR, Gurugram, Mumbai, Bengaluru | 約 ₹4,000–7,300/月（依 club 與 term） | Est. 6–10 | 50 | 50 | 25–34, 35–44, 45–54 | 高收入專業人士 / class-led premium member | Corporate-owned premium clubs + corporate wellness | High | Fitness First India sources |
+| 16 | UFC GYM India | UFC GYM India / Artaxerxes Fitness & Lifestyle | 官方 India locator 顯示 6+ current sites；MMA-inspired premium niche | 未公開 | 未公開 | 未公開 | 6+ sites | Mumbai, New Delhi, Guwahati, Jaipur, Imphal, Vijayawada | 未公開 | Est. 8–12 | 70 | 30 | 18–24, 25–34 | MMA / boxing / high-intensity enthusiasts | Franchise + classes + PT + youth + app | Medium-Low | UFC GYM India sources |
+| 17 | FITTR | FITTR / SQUATS Fitness | 400k+ lives transformed; digital coaching + labs + wearables | 未公開 | 未公開 | 400k+ lives transformed | Online / pan-India | Pan-India | 價格依教練 / plan 而異，未統一公開 | Est. 12–20 | 60 | 40 | 23–34, 35–44 | 數據化 transformation 用戶 | Digital subscription + coaching + diagnostics + wearables | Medium-High | FITTR sources |
+| 18 | Breathe Well-being | Breathe Well-being | Evidence-based diabetes / weight-loss app; thousands of users | 未公開 | 未公開 | 未公開 | Online / pan-India | Pan-India | 未統一公開 | Est. 12–20 | 50 | 50 | 30–39, 40–49, 50+ | 代謝風險 / 糖尿病前期 / 減重會員 | Subscription coaching + health tracking | Medium | Breathe Well-being sources |
+| 19 | Shvasa | Shvasa | 24/7 live yoga; 1.2M hours of classes; 40 countries | 未公開 | 未公開 | 未公開 | Online | India + global online | 未統一公開 | Est. 8–16 | 30 | 70 | 25–34, 35–44, 45–54 | 線上 yoga / meditation user | Subscription live classes + nutrition + AI feedback | Medium | Shvasa sources |
+| 20 | The OutFit Gym | The OutFit Gym | 4 locations across Bengaluru; machine-free functional community model | 未公開 | 未公開 | 未公開 | 4 locations | Bengaluru | 未公開 | Est. 8–12 | 55 | 45 | 22–30, 31–38 | Functional training regular | Company-owned + community-led / Xpress concept | Medium-Low | The OutFit Gym sources |`
+    };
+
+    const countryMeta = {
+      us: {
+        id: "us",
+        name: "美國",
+        english: "United States",
+        color: "var(--us)",
+        marketPosition: "成熟、高分化、品牌整併持續",
+        currency: "$",
+        currencyCode: "USD",
+        dominantModels: ["HVLP", "Premium Club", "Boutique"],
+        audience: "都會白領、團課族、重訓與恢復需求並存",
+        summary: "美國市場最成熟，也最像多層分化競技場。低價值量連鎖持續擴張，但高端俱樂部與精品工作室仍靠高頻使用、恢復服務與會員體驗維持價值。對數位產品來說，最值得切的是會員留存、設備使用行為、恢復設備採購與跨場景健康資料整合。",
+        traits: {
+          "市場成熟度": "高",
+          "主流業態": "HVLP / Premium / Boutique",
+          "成長動力": "低價擴張 + 高端升級",
+          "數位化焦點": "CRM / Recovery / Open API",
+          "資料透明度": "高",
+          "競爭節奏": "上市公司與大型連鎖驅動"
+        },
+        opportunities: [
+          { label: "會員留存 / CRM", score: 3 },
+          { label: "AI Coaching", score: 2 },
+          { label: "Wearables / Data", score: 3 },
+          { label: "Recovery", score: 3 },
+          { label: "Class Booking", score: 2 },
+          { label: "Corporate Wellness", score: 2 }
+        ]
+      },
+      jp: {
+        id: "jp",
+        name: "日本",
+        english: "Japan",
+        color: "var(--jp)",
+        marketPosition: "成熟，但由 24h / 無人化重塑供給",
+        currency: "¥",
+        currencyCode: "JPY",
+        dominantModels: ["24h Convenience", "Women-only", "Comprehensive Club"],
+        audience: "通勤族、熟齡健康管理、女性與初學入門者",
+        summary: "日本市場的核心不是單純擴張，而是供給結構被 24 小時、低人力、App-first 品牌改寫。另一方面，綜合型俱樂部仍握有家庭與熟齡會員場景。對數位服務來說，最關鍵的是輕量 onboarding、App 入退館、簡單可理解的健康追蹤，以及企業健康管理與家庭會員維護。",
+        traits: {
+          "市場成熟度": "高",
+          "主流業態": "24h / Women-only / Comprehensive",
+          "成長動力": "無人化、低價化、高齡健康需求",
+          "數位化焦點": "App-first / 低接觸營運",
+          "資料透明度": "中高",
+          "競爭節奏": "品牌分流與多業態共存"
+        },
+        opportunities: [
+          { label: "會員 App", score: 3 },
+          { label: "AI Coaching", score: 2 },
+          { label: "Wearables / Data", score: 2 },
+          { label: "Recovery", score: 1 },
+          { label: "Booking / Access", score: 3 },
+          { label: "Corporate Wellness", score: 3 }
+        ]
+      },
+      th: {
+        id: "th",
+        name: "泰國",
+        english: "Thailand",
+        color: "var(--th)",
+        marketPosition: "中度成熟，精品化與場景分層強",
+        currency: "฿",
+        currencyCode: "THB",
+        dominantModels: ["24/7 Value", "Premium Lifestyle", "Boutique / Combat"],
+        audience: "曼谷都會白領、精品課程族、泰拳轉型族、觀光移居客",
+        summary: "泰國市場最鮮明的是需求分層。曼谷 CBD 追求便利、課表密度與生活風格，觀光與移居地區則吃專項訓練與社群。這讓數位機會非常明確：預約、課表、成果視覺化、體組成追蹤、轉型儀表板，以及精品課程和混合會員的留存工具。",
+        traits: {
+          "市場成熟度": "中",
+          "主流業態": "24/7 / Premium / Combat / Boutique",
+          "成長動力": "都市分層 + wellness tourism",
+          "數位化焦點": "Booking / Transformation / Hybrid",
+          "資料透明度": "中低",
+          "競爭節奏": "跨國連鎖與本地專項品牌並存"
+        },
+        opportunities: [
+          { label: "Booking / Schedule", score: 3 },
+          { label: "AI Coaching", score: 2 },
+          { label: "Wearables / Data", score: 2 },
+          { label: "Recovery", score: 3 },
+          { label: "Transformation Dashboard", score: 3 },
+          { label: "Community / Referral", score: 2 }
+        ]
+      },
+      tw: {
+        id: "tw",
+        name: "台灣",
+        english: "Taiwan",
+        color: "var(--tw)",
+        marketPosition: "成熟但仍成長，連鎖雙雄與分眾品牌並行",
+        currency: "NT$",
+        currencyCode: "TWD",
+        dominantModels: ["Mega Chain", "24h / Value", "Women-focused"],
+        audience: "都會白領、熟齡女性、重訓族、價格敏感單次客並存",
+        summary: "台灣市場最明顯的特徵，是大型連鎖擴張、女性與熟齡市場成形、24 小時與免綁約需求上升，同時也出現預收型品牌淘汰。World Gym 與健身工廠的公開資料最完整；其餘不少品牌需依據 Gemini 報告做推估補值，所以這一頁會把推估標示寫得比其他國家更明確。",
+        traits: {
+          "市場成熟度": "中高",
+          "主流業態": "大型連鎖 / Women-only / 24h / 社區型",
+          "成長動力": "連鎖展店、熟齡健康、彈性方案",
+          "數位化焦點": "會員 App / 體組成追蹤 / 免綁約體驗",
+          "資料透明度": "中",
+          "競爭節奏": "雙雄擴張與中小品牌洗牌"
+        },
+        opportunities: [
+          { label: "會員 App", score: 3 },
+          { label: "AI Coaching", score: 2 },
+          { label: "Wearables / Data", score: 3 },
+          { label: "Recovery", score: 2 },
+          { label: "Booking / Access", score: 3 },
+          { label: "Corporate Wellness", score: 2 }
+        ]
+      },
+      in: {
+        id: "in",
+        name: "印度",
+        english: "India",
+        color: "var(--in)",
+        marketPosition: "高成長、低滲透、數位健康並行",
+        currency: "₹",
+        currencyCode: "INR",
+        dominantModels: ["Hybrid Platform", "24/7 Chain", "Digital Health"],
+        audience: "年輕都會族、價格敏感入門者、女性健康與代謝管理族",
+        summary: "印度市場不只是在開更多健身房，而是把 hybrid fitness、24/7 連鎖、健康平台、AI coach 與穿戴裝置一起拉進競爭場。這讓它成為四國裡最適合測試 AI 教練、體態追蹤、企業健康平台與數位轉型路徑的市場。",
+        traits: {
+          "市場成熟度": "高成長",
+          "主流業態": "Hybrid / 24h / Digital Health",
+          "成長動力": "都市化、年輕人口、數位健康",
+          "數位化焦點": "AI coach / health platform / wearable",
+          "資料透明度": "中",
+          "競爭節奏": "平台型與場館型雙軌成長"
+        },
+        opportunities: [
+          { label: "會員 App", score: 3 },
+          { label: "AI Coaching", score: 3 },
+          { label: "Wearables / Data", score: 3 },
+          { label: "Recovery", score: 1 },
+          { label: "Health Platform", score: 3 },
+          { label: "Corporate Wellness", score: 3 }
+        ]
+      }
+    };
+
+    const comparisonRows = [
+      { label: "市場成熟度", us: "高", jp: "高", th: "中", tw: "中高", in: "高成長" },
+      { label: "主流業態", us: "HVLP / Premium / Boutique", jp: "24h / Women-only / 綜合型", th: "24/7 / Combat / Boutique", tw: "大型連鎖 / Women-only / 24h", in: "Hybrid / 24h / Digital Health" },
+      { label: "成長動力", us: "低價擴張與高端升級", jp: "無人化與熟齡健康需求", th: "場景分層與觀光健身", tw: "連鎖展店 / 熟齡健康 / 彈性方案", in: "年輕人口與數位健康" },
+      { label: "主要客群", us: "白領、重訓、團課", jp: "通勤族、熟齡、女性", th: "CBD 白領、精品與泰拳族", tw: "白領、熟齡女性、重訓與價格敏感族", in: "都市年輕族、女性健康、價格敏感族" },
+      { label: "數位化焦點", us: "CRM / Recovery / API", jp: "Access / App-first / 健康管理", th: "Booking / 轉型儀表板 / 混合會員", tw: "會員 App / 體組成追蹤 / Access", in: "AI coach / Health platform / Wearable" }
+    ];
+
+    const opportunitySummary = [
+      {
+        title: "會員留存 / CRM",
+        body: "美國、日本、台灣都很適合做高頻會員管理。美國偏流失與跨設備資料，日本偏低接觸營運，台灣則同時需要續約、點數整合與體組成追蹤。"
+      },
+      {
+        title: "課表 / 預約 / O2O",
+        body: "泰國與台灣的精品課程、24 小時與彈性入場場景都很需要這一塊。它關係到到課率、社群感、無人進場與 referral。"
+      },
+      {
+        title: "AI 教練 / 代謝健康",
+        body: "印度最強，因為 hybrid fitness 與數位健康平台已經成型，AI coach、飲食管理與健康 journey 都有土壤。"
+      },
+      {
+        title: "體組成 / Recovery / Wearable",
+        body: "美國偏恢復設備與開放資料，日本偏簡單可理解的健康追蹤，台灣很適合體組成與會員成效證明，泰國與印度則更像結果導向的進度面板。"
+      }
+    ];
+
+    const modelPalette = {
+      "HVLP / Value": "#6ab9ff",
+      "24/7 Convenience": "#4bd6bd",
+      "Premium Club": "#ffd166",
+      "Boutique / Studio": "#ff8f70",
+      "Digital / Hybrid": "#b388ff",
+      "Combat / Specialty": "#ff677d",
+      "Women-focused": "#ffa6d6",
+      "Comprehensive Club": "#8ea3ff"
+    };
+
+    const fxReference = {
+      asOf: "2026-05-28",
+      source: "ECB euro foreign exchange reference rates",
+      eurToUsd: 1.1617,
+      eurToCurrency: {
+        JPY: 185.24,
+        THB: 37.988,
+        TWD: 36.6249,
+        INR: 111.1705
+      }
+    };
+
+    function splitLinks(text) {
+      return text.trim() ? text.trim().split("\n").map((item) => item.trim()).filter(Boolean) : [];
+    }
+
+    const referenceLibrary = {
+      us: [
+        {
+          label: "GPT 主研究",
+          file: "GPT_us_deep-research-report_Gym_20260528.md",
+          links: []
+        },
+        {
+          label: "Gemini 主研究",
+          file: "Gemini_us_美國健身房市場研究報告_20260528.md",
+          links: splitLinks(`https://www.fortunebusinessinsights.com/health-and-fitness-club-market-108652
+https://www.healthandfitness.org/2025-fitness-industry-benchmarking-report/
+https://gymdesk.com/blog/best-gyms-in-the-usa
+https://www.custommarketinsights.com/report/us-health-and-fitness-club-market/
+https://www.xmap.ai/blog/the-largest-fitness-centers-in-the-united-states-in-2025
+https://www.zippia.com/advice/largest-health-clubs/
+https://www.williamblair.com/-/media/downloads/eqr/2025/williamblair
+https://www.williamblair.com/-/media/downloads/eqr/2025/williamblair_high-volume-low-price-fitness-clubs.pdf
+https://www.tradingview.com/news/tradingview:3d02825c6fd44:0-xponential-fitness-inc-sec-10-k-report/
+https://investor.planetfitness.com/investors/press-releases/press-release-details/2026/Planet-Fitness-Announces-Key-Year-End-Metrics/default.aspx
+https://www.tradingview.com/news/tradingview:cbeceea857db0:0-life-time-group-holdings-inc-sec-10-k-report/
+https://www.scrapehero.com/gyms-in-the-us/
+https://en.wikipedia.org/wiki/Orangetheory
+https://en.wikipedia.org/wiki/Orangetheory_Fitness
+https://www.leisureopportunities.co.uk/news/The-merged-Self-Esteem-Brands-and-Orangetheory-business-confirms-its-new-name-%E2%80%93%C2%A0Purpose-Brands-%E2%80%93%C2%A0and-reveals-Tom-Leverton-as-CEO/354537
+https://elevenflo.com/blog/blink-fitness-bankruptcy
+https://sgbonline.com/blink-fitness-to-convert-to-puregym/
+https://www.crunch.com/thehub/crunch-by-the-numbers-2025/
+https://www.eosfitness.com/press-releases/eos-expands-in-2025
+https://www.scrapehero.com/location-reports/10-largest-fitness-centers-in-the-usa/
+https://www.planetfitness.com/newsroom/news/planet-fitness-ceo-charts-new-path-forward-for-largest-gym-chain
+https://gymdesk.com/blog/gym-membership-statistics
+https://mirrorsdelivered.com/blogs/industry-news-trends/gym-membership-statistics-key-insights-trends
+https://investor.planetfitness.com/investors/press-releases/press-release-details/2025/Planet-Fitness-Inc.-Announces-Fourth-Quarter-and-Year-End-2024-Results/default.aspx
+https://renewbariatrics.com/gym-membership-statistics/
+https://www.mmcginvest.com/post/the-u-s-fitness-industry-membership-revenue-and-trends-in-the-post-pandemic-era
+https://franchise.anytimefitness.com/franchise/about-us
+https://www.franchimp.com/franchise/anytime-fitness-105545
+https://wod.guru/blog/best-gyms-in-the-usa/
+https://www.glofox.com/blog/gym-membership-statistics/
+https://www.fitnessondemand247.com/news/gym-statistics-to-track-2026
+https://www.lafitness.com/Pages/MembershipSignUpRate.aspx?id=mArmmkrsBug7OnzdIqddlg%3D%3D
+https://www.lafitness.com/Pages/MembershipSignUpRate.aspx?id=ZbUOjxDfGyWq3d468GSRZg%3D%3D
+https://la-membershipcost.com/worth-it/
+https://procoolmfg.com/top-gyms/
+https://www.24hourfitness.com/gyms/honolulu-hi/honolulu-super-sport
+https://ir.lifetime.life/news-events/press-releases/detail/1192/life-time-reports-fourth-quarter-and-full-year-2025-financial-results
+https://ir.lifetime.life/news-events/press-releases/detail/1124/life-time-reports-fourth-quarter-and-full-year-2024-financial-results
+https://sgbonline.com/life-times-q4-earnings-vault-on-double-digit-revenue-hike/
+https://www.fool.com/earnings/call-transcripts/2026/02/24/life-time-lth-q4-2025-earnings-call-transcript/
+https://ir.lifetime.life/sec-filings/all-sec-filings/content/0001869198-26-000010/0001869198-26-000010.pdf
+https://businessmodelcanvastemplate.com/blogs/target-market/crunch-fitness-target-market
+https://en.wikipedia.org/wiki/Crunch
+https://en.wikipedia.org/wiki/Crunch_Fitness
+https://www.crunch.com/thehub/what-is-the-cheapest-gym-membership-our-honest-breakdown-of-the-top-4/
+https://investor.xponential.com/news/detail/160/xponential-fitness-inc-announces-third-quarter-2025
+https://investor.xponential.com/financial-information/all-sec-filings/xbrl
+https://investor.xponential.com/financial-information/all-sec-filings/xbrl_doc_only/1049
+http://strengthportal.com/blog/the-largest-gym-chains-in-the-united-states-and-their-software-needs/
+https://www.equinox.com/clubs/boston/chestnuthill
+https://frandera.com/franchise/industry/health-fitness/ranked-by-median-revenue
+https://rankings.newsweek.com/americas-best-best-2024/services-beauty-wellness
+https://wod.guru/blog/gym-membership-statistics/
+https://www.eosfitness.com/press-releases/eos-fitness-wraps-up-2024-with-sweeping-successes-in-growth-community-and-innovation
+https://www.businesswire.com/news/home/20250409687907/en/EoS-Fitness-Powers-into-2025-Setting-New-Fitness-Industry-Benchmarks
+https://www.eosfitness.com/socal-member
+https://portagepointpartners.com/company-news/engagement-announcement/blink-fitness-receives-court-approval-for-sale/
+https://chuzefitness.com/membership/
+https://www.zippia.com/vasa-fitness-careers-1573796/demographics/
+https://www.jefferies.com/wp-content/uploads/sites/4/2024/01/Jefferies-Fitness-Newsletter-Q4-2023.pdf
+https://360kc.com/places/genesis-health-clubs/
+https://www.healthandfitness.org/how-the-industry-changed-in-2024/
+https://wellhub.com/en-us/search/partners/genesis-health-clubs-power-and-light/
+https://en.wikipedia.org/wiki/Planet
+https://en.wikipedia.org/wiki/Planet_Fitness
+https://www.sumhiit.com/franchise-news/self-esteem-brands-closes-q2-2023-with-strong-basecamp-fitness-growth
+https://www.factmr.com/report/health-and-fitness-club-market
+https://www.lafitness.com/Pages/MembershipSignUpRate.aspx?id=BVgzFmNzD6CUOgT0stdiBQ%3D%3D
+https://www.24hourfitness.com/
+https://www.24hourfitness.com/membership/membership-options/
+https://apps.apple.com/us/app/chuze-fitness/id6454791879
+https://www.equinox.com/clubs/new-york/downtown/brookfieldplace
+https://www.cityplace.com/press-media/press-releases/equinox-open-first-palm-beach-county-location-cityplace-downtown-west
+https://hellgatenyc.com/blink-fitness-obituary-pure-gym/
+https://www.gymmaster.com/blog/gym-usage-and-attendance-statistics-insights-and-trends/
+https://www.anytimefitness.com/membership`)
+        }
+      ],
+      jp: [
+        {
+          label: "GPT 主研究",
+          file: "Gpt_JP_deep-research-report.md",
+          links: []
+        },
+        {
+          label: "Gemini 主研究",
+          file: "Gemini_JP_日本健身房市場研究報告.md",
+          links: splitLinks(`https://maonline.jp/articles/sportclub
+https://maonline.jp/articles/sportclub_kessan_20240522
+https://wifitalents.com/japan-gym-industry-statistics/
+https://www.fisco.co.jp/wordpress/wp-content/uploads/FISCO/rizap20251216.pdf
+https://manabi-fit.com/notes/bmfrlQUb
+https://www.s-renaissance.co.jp/file.jsp?id=11997
+https://www.s-renaissance.co.jp/file.jsp?id=11997&l=ien
+https://job.mynavi.jp/27/pc/search/corp52428/outline.html
+https://prtimes.jp/main/html/rd/p/000000605.000034467.html
+https://www.futuremarketinsights.com/reports/japan-fitness-apps-market
+https://www.futuremarketinsights.com/reports/japan-hyper-personalized-fitness-market
+https://manabi-fit.com/notes/9ihTuG5m
+https://prtimes.jp/main/html/rd/p/000000048.000121693.html
+https://note.com/hidesharez/n/n587089908215
+https://company.central.co.jp/pdf/investor/17159079568533740.pdf
+https://company.central.co.jp/pdf/investor/17327666522927810.pdf
+https://company.central.co.jp/pdf/investor/17472252633000070.pdf
+https://kenko.underthelight.jp/media/industry-analysis/yoga-business-model/
+https://note.hacomono.jp/n/n206642697d01
+https://prtimes.jp/main/html/rd/p/000000596.000099487.html
+https://jms-support.jp/column/%E3%83%95%E3%82%A3%E3%83%83%E3%83%88%E3%83%8D%E3%82%B9%E6%A5%AD%E7%95%8C%E3%81%AE%E5%8B%95%E5%90%91%E3%81%8A%E3%82%88%E3%81%B3ma%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6/
+https://www.to-sho.net/news/file/20250516174035
+https://www.to-sho.net/news/file/20250516174035_1.pdf
+https://note.com/hidesharez/n/n8764f66db591
+https://sh-oneday.com/fitnessclub/
+https://job.mynavi.jp/27/pc/search/corp84918/outline.html
+https://note.com/hidesharez/n/n3b7d82868cbc
+https://j-net21.smrj.go.jp/report/research/service/cons-fitness2.html
+https://frontier-eyes.online/fitness
+https://frontier-eyes.online/fitness_club/`)
+        }
+      ],
+      th: [
+        {
+          label: "GPT 主研究",
+          file: "GPT_Tai_deep-research-report.md",
+          links: []
+        },
+        {
+          label: "Gemini 主研究",
+          file: "Gemini_Tai_泰國健身房市場研究報告.md",
+          links: splitLinks(`https://www.fitnessfirst.com/th/en/why-fitness-first
+https://jobs.prtr.com/company/379020
+https://www.jetts.co.th
+https://www.virginactive.co.th
+https://www.virginactive.co.th/en/content/faq
+https://th.fitness24seven.com/en/our-gyms/
+https://th.fitness24seven.com/en/articles/bangkok-gyms/
+https://basebangkok.com
+https://www.fitfacmuaythai.com/en/location/
+https://www.booking.fitfacmuaythai.com
+https://www.tigermuaythai.com
+https://www.tigermuaythai.com/prices
+https://elitefightclub.com
+https://www.absoluteboutiquefitness.co/gaysorn-amarin
+https://classpass.com/studios/absolute-boutique-fitness-studio-thailand-commons-thonglor-17-bangkok
+https://www.traininggroundbkk.com
+https://play.google.com/store/apps/details?id=com.vibefam.traininggroundbangkok
+https://www.virgin.com/virgin-companies/virgin-active-thailand
+https://apps.apple.com/us/app/jetts-fitness-thailand/id6505104954
+https://brocnbells.com/bangkok/fitness/fitness-7-srinakarin
+https://classpass.com/studios/absolute-boutique-fitness-studio-thailand-rsu-tower-bangkok
+https://www.prestigeonline.com/th/lifestyle/wellness/boutique-gyms-to-check-out-in-bangkok/
+https://www.tigermuaythai.com/
+https://elitefightclub.com/
+https://basebangkok.com/contact-us
+https://www.traininggroundbkk.com/
+https://www.hcmsummit.live/news/Jetts-Thailand-keeps-pushing-the-brand-into-new-provinces/353861/
+https://www.healthclubmanagement.co.uk/health-club-management-news/Jetts-Thailand-keeps-pushing-the-brand-into-new-provinces/353861
+https://investor.centralpattana.co.th/storage/document/siam-future-invitation-to-shareholders-meeting/2025/sfd-agm2025-enc02-en.pdf
+https://classpass.com/search/khlong-toei-nuea/fitness-classes/67srBL87hr7
+https://www.fitlg.com/press?857deccc
+https://www.fitlg.com/press?857deccc_page=2
+https://www.bangkokpost.com/thailand/pr/2894411/jetts-fitness-opens-50th-club-at-one-bangkok
+https://360fyr.com/tags/physique-57-sukhumvit-49-bangkok
+https://www.nowmuaythai.com/class/63-group-class-1-month-1-class-per-day
+https://basebangkok.com/faq
+https://buzzinpattaya.com/tag/gym/
+https://prospeo.io/c/tiger-muay-thai-and-mma-training-camp-phuket-thailand
+https://basebangkok.com/packages
+https://th.fitness24seven.com/en/our-gyms/bangkok-rama-9/
+https://thebeat.asia/bangkok/ohana/health-wellness/put-a-spin-on-your-workouts-with-these-cycling-classes-in-bangkok
+https://www.bangkokpost.com/business/general/1436786/celebrity-fitness-promises-edgy-experience
+https://www.virginactive.co.th/en/promotions/flexibility
+https://franchise-anytimefitnessasia.com/
+https://www.anytimefitness.co.th/
+https://basebangkok.com/top-10-gyms-in-bangkok
+https://wefitnesssociety.com/club/
+https://wefitnesssociety.com/mbsv/
+https://wefitnesssociety.com/club/ratchayothin/
+https://th.fitness24seven.com/en/our-gyms/bangkok-onnut/
+https://dev.thefitguide.com/cities/singapore/clubs/absolute-the-centrepoint/overview
+https://bookretreats.com/blog/5-best-boutique-fitness-gyms-near-you-bangkok/
+https://thaicyclopedia.com/staying-fit-in-thailand-the-best-gyms-and-fitness-classes/
+https://www.fitfacmuaythai.com/en/location/rama9/
+https://www.fitfacmuaythai.com/en/location/pc/
+https://www.booking.fitfacmuaythai.com/
+https://activities.marriott.com/asia/thailand/bangkok/activities/bangkok
+https://activities.marriott.com/asia/thailand/bangkok/activities/bangkok_learn_1_1_muay_thai_free_muaythai_shorts_hotel_pickup-X0A03Z
+https://fitness7thailand.com/?lang=th
+https://fitness7thailand.com/our-branches/town-in-town/?lang=th
+https://fitness7thailand.com/our-branches/srinakarin/?lang=th
+https://fitness7thailand.com/our-branches/ratchada/
+https://fitness7thailand.com/our-branches/sukhumvit-26/
+https://www.f45military.com/
+https://f45training.com/th/studio/asok/find-this-studio/
+https://classpass.com/studios/physique-57-sukhumvit-24-studio-bangkok
+https://classpass.com/studios/physique-57-sukhumvit-49-studio-bangkok
+https://thefitguide.com/cities/new-york-city/clubs/physique-57-60th-5th
+https://mfbkk.com/contact-us/
+https://mfbkk.com/
+https://en.wikipedia.org/wiki/Tiger
+https://en.wikipedia.org/wiki/Tiger_Muay_Thai
+https://www.reddit.com/r/MuayThai/comments/1bw3dis/my
+https://www.reddit.com/r/MuayThai/comments/1bw3dis/my_experience_at_tiger_muay_thai/
+https://muaythaiadvisor.com/muay-thai-gym/elite-fight-club-bangkok/
+https://www.nowmuaythai.com/class/63-group-class-full-access-1-week
+https://classpass.com/studios/elite-fight-club-bangkok
+https://airial.travel/attractions/thailand/rsm-muay-thai-academy-bangkok-E9vnGD5G
+https://www.nowmuaythai.com/gym/rsm-muay-thai-academy
+https://www.nowmuaythai.com/blog/the-best-muay-thai-gyms-in-bangkok-part-1
+https://classpass.com/studios/training-ground-sukhumvit-69-bangkok
+https://www.traininggroundbkk.com/contact-us
+https://www.siam2nite.com/en/magazine/lifestyle/item/575-get-in-shape-with-functional-fitness-8-functional-gyms-in-bangkok-located-near-the-bts
+https://www.lifestyleasia.com/ind/travel/asia/where-to-crossfit-in-bangkok-a-guide-to-the-best-crossfit-gyms/
+https://www.moveprivatefitness.com/branches/bangkok-phrom-phong/
+https://bangkokresidential.com/bangkoks-premier-fitness-sports-and-wellness-centers-your-guide-to-active-living-and-social-connection
+https://assets-us-01.kc-usercontent.com/a07c5ec0-e08a-0014-c8c5-a7a73768c21f/d10c2d37-968e-4797-a403-88410f48a539/Everything%20You%20Need%20Is%20Inside%20THE%2012-WEEK%20WORKOUT%20CHALLENGE-EN.pdf
+https://www.anytimefitness.com/
+https://www.gowabi.com/en/provider/we-fitness-thailand-available-at-all-branches
+https://th.fitness24seven.com/en/our-gyms/bangkok-sathorn-thani/
+https://www.rezerv.co/blogs/top-5-spin-studios-bangkok
+https://www.attractionsmanagement.com/attractions-news/Fitness-First-merger/330608
+https://www.cityam.com/virgin-active-bulk-size-asia-and-africa/
+https://moguldom.com/98770/tech-rules-in-the-gym-as-virgin-active-plans-kenya-expansion/
+https://www.curves.com/team/buy-curves`)
+        }
+      ],
+      tw: [
+        {
+          label: "GPT 主研究",
+          file: "GPT_taiwan_fitness_market_2023_2025_top_20_markdown.md",
+          links: splitLinks(`https://investor.worldgymtaiwan.com/files/uploads/financials/WFSL%20Press%20Release_2025-02_CH.pdf
+https://www.powerwindhealth.com.tw/upload/2025_07_23/7_20250723181651has21frAm1.pdf
+https://www.curves.com.tw/
+https://www.knews.com.tw/news/7B75107D2A51166DC0974F586D8802B2
+https://www.beingfit.com.tw/
+https://www.gkfitness.com.tw/
+https://www.anytimefitness.com/
+https://hypercore.com.tw/en/home
+https://morefit.com.tw/
+https://www.hrc.com.tw/
+https://www.ufcgym.com.tw/locale/en
+https://www.spacecycle.com/
+https://f45.com.tw/
+https://www.managertoday.com.tw/articles/view/71183
+https://www.formosafitness.com/
+https://www.peeta.tw/
+https://www.edu.tw/News_Content.aspx?n=9E7AC85F1954DDA8&s=78CC6B6EC6C1E338
+https://investor.worldgymtaiwan.com/
+https://www.sa.gov.tw/`)
+        },
+        {
+          label: "Gemini 主研究",
+          file: "Gemini_Taiwan_Fitness_Market_Research_Report_2023-2025.md",
+          links: splitLinks(`https://investor.worldgymtaiwan.com/shareholders-news-post/lluGYYSRgDeaJhFd
+https://www.bo6s.com.tw/blank.php?rkey=20251112XG22489&filter=17184
+https://www.ctee.com.tw/news/20260109701834-430503
+https://udn.com/news/story/7252/9419807
+https://blog.fugle.tw/post/earnings-call-8462-2025-07-24
+https://aigc.cmoney.tw/answer/curves-31-7161463
+https://www.contentplatform.info/articles/377495/4777973_xg77973_2/
+https://www.gvm.com.tw/article/124590
+https://www.managertoday.com.tw/articles/view/70976
+https://www.wealth.com.tw/articles/2d2e2673-7bfb-4105-9c0e-4dc713921d72
+https://www.skis.com.tw/Doc/Report/B/1027000_0.PDF
+https://www.sports.gov.tw/News_Content/309/18920`)
+        }
+      ],
+      in: [
+        {
+          label: "GPT 主研究",
+          file: "Gpt_india_deep-research-report.md",
+          links: []
+        },
+        {
+          label: "Gemini 主研究",
+          file: "Gemini_india_印度健身房市場研究報告.md",
+          links: splitLinks(`https://www.kenresearch.com/industry-reports/india-fitness-market
+https://theindiawatch.com/public/web
+https://theindiawatch.com/public/web_control/uploads/_3841_Indian%20fitness%20industry%20report.pdf
+https://www.franchisebazar.com/blog/invest-in-anytime-fitness-franchise-2026s-smartest-gym-franchise-bet
+https://www.healthandfitness.org/improve-your-club/sibec-operator-supplier-events-purpose-built-for-business-3/
+https://businessmodelcanvastemplate.com/blogs/competitors/cult-fit-competitive-landscape
+https://businessmodelcanvastemplate.com/products/cult-fit-swot-analysis
+https://www.your-space.in/blogs/11-best-gyms-in-india/
+https://www.olx.in/blog/health/top-10-gym-franchises-in-india/
+https://www.smergers.com/franchise/plus-fitness-247-india/foxtt/
+https://goldsgym.in/
+https://gethingyms.in/best-gym-franchise-in-india/
+https://www.6wresearch.com/market-takeaways-view/top-10-companies-in-india-gym-market
+https://www.imarcgroup.com/india-fitness-app-market
+https://businessmodelcanvastemplate.com/blogs/how-it-works/fittr-how-it-works
+https://indianretailer.com/news/retail-india-news-fitpass-expands-reach-across-india-adds-2000-gyms-and-fitness-centers
+https://beyondactiv.com/events/asia/asia-awards-voting/
+https://gethingyms.com/the-%E2%82%B937700-crore-muscle-indias-fitness-revolution-in-2026/
+https://businessmodelcanvastemplate.com/blogs/brief-history/fittr-brief-history
+https://fitpass.co.in/
+https://businessmodelcanvastemplate.com/blogs/growth-strategy/cult-fit-growth-strategy
+https://www.justdial.com/Mumbai/Plus-Fitness-Opposite-Mumbai-Central-Station-Mumbai-Central/022PXX22-XX22-191217193033-P1V3
+https://www.justdial.com/Mumbai/Plus-Fitness-Opposite-Mumbai-Central-Station-Mumbai-Central/022PXX22-XX22-191217193033-P1V3_BZDET
+https://www.bodyzonegym.in/
+https://www.healthandfitness.org/wp-content/uploads/India-Fitness-Market-2025
+https://www.healthandfitness.org/wp-content/uploads/India-Fitness-Market-2025_FINAL_Print.pdf
+https://www.franchisebazar.com/blog/top-gym-franchise-opportunities-in-india-2025
+https://www.anytimefitness.co.in/membership/
+https://www.anytimefitness.co.in/
+https://www.franchiseindia.com/insights/en/news/anytime-fitness-strengthens-haryana-presence-with-grand-opening-of-its-28th-club-in-sonipat.58371
+https://zolostays.com/blog/best-gyms-in-india/
+https://pitchbook.com/profiles/company/162197-83
+https://www.growfitter.com/pune/gym/gold-s-gym-hinjawadi
+https://www.growfitter.com/hyderabad/gym/gold-s-gym-himayatnagar
+https://businessmodelcanvastemplate.com/blogs/target-market/fittr-target-market
+https://leadiq.com/c/fitpass/5a1d9d6823000053008d4020
+https://apps.apple.com/us/app/fitpass-fitness-wellness/id1049745078
+https://www.nexdigm.com/market-research/report-store/india-health-and-fitness-services-market/
+https://www.smergers.com/franchise/snap-fitness/oupyx/
+https://franchisediscovery.in/content/unnamed-blog/top-10-gym-franchise-opportunities-in-india-2026-franchise?id=67b85d85cdd21e7df66d1ac7
+https://magicpin.in/blog/category/fitness/blog-savings-guide-21f4653b
+https://www.upto75.com/Snap
+https://www.upto75.com/Snap_Fitness/m/6100/Sale_Offer.html
+https://www.theweekendleader.com/Success/3325/fitness-brands-young-face.html
+https://www.growfitter.com/pune/Gym/multifit-baner
+https://www.growfitter.com/pune/gym/multifit-kalyani-nagar
+https://www.alphacoach.app/evolve/gym-details/multifit-pimple-saudagar-pimple-saudagar-pune-gym1355
+https://www.plusfitness.co.in/gyms/mumbai-central/
+https://www.plusfitness.co.in/gyms/memnagar/
+https://www.justdial.com/Navi-Mumbai/Fit-2-Flaunt-Fitness-Studio-Cbd-Belapur-Sector-15/022PXX22-XX22-190814002522-C7U2
+https://www.justdial.com/Navi-Mumbai/Fit-2-Flaunt-Fitness-Studio-Cbd-Belapur-Sector-15/022PXX22-XX22-190814002522-C7U2_BZDET
+https://www.justdial.com/Delhi/Fitness-First-Select-City-Walk-The-New-Delhi-Dome-Saket/011PXX11-XX11-110628112134-Z1W3
+https://www.justdial.com/Delhi/Fitness-First-Select-City-Walk-The-New-Delhi-Dome-Saket/011PXX11-XX11-110628112134-Z1W3_BZDET
+https://teaserclub.com/investors/cult-fit
+https://www.alphacoach.app/evolve/gym-details/kris-gethin-gyms-banjara-hills-hyderabad-gym1102
+https://www.justdial.com/Jalandhar/Kris-Gethin-Gyms-Infinity-Mall-Opposite-Geeta-Mandir-Model-Town/0181PX181-X181-180802083506-I9T1
+https://www.justdial.com/Jalandhar/Kris-Gethin-Gyms-Infinity-Mall-Opposite-Geeta-Mandir-Model-Town/0181PX181-X181-180802083506-I9T1_BZDET
+https://gymfranchiseindia.com/best-gym-franchise-in-india-real-rankings-in-2026-based-on-investor-feedback-returns/
+https://franchiseneed.com/ozone-fitness-n-spa
+https://www.justdial.com/Gurgaon/Ozone-Fitness-N-Adjacent-Park-Hospital-Ava-Court-Malibu-Town-Gurgaon-Sector-49/011PXX11-XX11-140327144331-I1Q3
+https://www.justdial.com/Gurgaon/Ozone-Fitness-N-Adjacent-Park-Hospital-Ava-Court-Malibu-Town-Gurgaon-Sector-49/011PXX11-XX11-140327144331-I1Q3_BZDET
+https://www.justdial.com/Delhi/O-Zone-Club-Near-Mcdonald-Model-Town-2/011PXX11-XX11-180326173537-B3T5
+https://www.justdial.com/Delhi/O-Zone-Club-Near-Mcdonald-Model-Town-2/011PXX11-XX11-180326173537-B3T5_BZDET
+https://nitrro.in/thane-east/
+https://feelaxo.com/spa/pune/nitrro-spa-&-wellness
+https://nitrro.in/
+https://nitrro.in/gym-in-kalyani-nagar-pune/
+https://www.ft.lk/Sports/Power-World-Gyms-announces-innovative-franchise-opportunity/23-682923
+https://www.hdfcsec.com/hsl.research.pdf/TalwalkarsBetterValueFitness-PickoftheWeek-31071720170731090131.pdf
+https://www.ft.lk/Sports/Power-World-Gyms-opens-26th-fitness-centre-at-Arangala/23-689503
+https://www.bookmyplayer.com/gym/fit7-by-m.-s.-dhoni-health-club--studio-haridwar-gym-in-haridwar-uttarakhand-aid-35364
+https://www.justdial.com/Yamunanagar/Fit7-By-M-S-Dhoni-Model-Town/9999P1732-1732-200702205512-N4K1
+https://www.justdial.com/Yamunanagar/Fit7-By-M-S-Dhoni-Model-Town/9999P1732-1732-200702205512-N4K1_BZDET/Yamunanagar/Gyms-in-Model-Town/nct-11575244?utm_source=touch&utm_campaign=view_all_sb
+https://www.bookmyplayer.com/gym/fit7-by-m.s-dhoni-%7C-best-gym-in-agra-%7C-best-fitness-center-in-agra-%7C-gym-in-agra-uttar-pradesh-aid-28041
+https://stayfithealthcare.in/about
+https://stayfithealthcare.in/about_us
+https://www.justdial.com/Pune/Stayfit-Gym-Fitness-Club-Opposite-Kalyan-Bhel-Bhosle-Nagar-Hadapsar/020PXX20-XX20-241118110124-V1Q4
+https://www.justdial.com/Pune/Stayfit-Gym-Fitness-Club-Opposite-Kalyan-Bhel-Bhosle-Nagar-Hadapsar/020PXX20-XX20-241118110124-V1Q4_BZDET
+https://stayfitgymdubai.com/
+https://fitpass.co.in/studio/stayfit-gym-model-town-panipat
+https://www.adgully.com/virat-kohli-all-set-to-launch-his-own-chain-of-gyms-and-fitness-centres-61289.html
+https://www.quora.com/What-are-some-businesses-Virat-Kohli-owns
+https://www.forbesindia.com/article/2017-celebrity-100/show-me-the-money-celebs-and-their-strategic-investments/49017/1
+https://www.sec.gov/Archives/edgar/data/1981519/000149315224043436/ex99-1.htm
+https://f45training.com/ife/
+https://functionalinspiredtraining.com/newsroom/f45-training-celebrates-record-breaking-growth-in-2024-and-unveils-innovative-plans-for-2025/
+https://www.cult.fit/cult/cultpack/Bangalore/12
+https://www.cult.fit/cult/cultpack/Bangalore/12_Month_Unlimited_Classes/38
+https://www.cult.fit/fitness
+https://apps.apple.com/in/app/fittr-health-fitness-app/id1332568703
+https://www.upto75.com/Snap_Fitness/m/5660/Sale_Offer.html
+https://www.growfitter.com/pune/gym/multifit-kharadi?page=3
+https://www.scribd.com/document/826836143/Gym-bill-pdf
+https://www.justdial.com/Delhi/Fitness-First-Safdarjung-Development-Area/011P1219728981C4C8G6
+https://www.justdial.com/Delhi/Fitness-First-Safdarjung-Development-Area/011P1219728981C4C8G6_BZDET
+https://www.marketsandata.com/industry-reports/india-gym-equipment-market
+https://www.justdial.com/Delhi/Kris-Gethin-Gyms-Opposite-Singh-Chicken-Moti-Nagar/011PXX11-XX11-230313201753-X1W9
+https://www.justdial.com/Delhi/Kris-Gethin-Gyms-Opposite-Singh-Chicken-Moti-Nagar/011PXX11-XX11-230313201753-X1W9_BZDET
+https://www.justdial.com/Bangalore/Stayfit-Health-Fitness-World-Pvt-Ltd-Opposite-To-Orra-Malleswaram/080P4303527
+https://www.justdial.com/Bangalore/Stayfit-Health-Fitness-World-Pvt-Ltd-Opposite-To-Orra-Malleswaram/080P4303527_BZDET
+https://functionalinspiredtraining.com/newsroom/best-gyms-2024/`)
+        }
+      ]
+    };
+
+    const memberSupplements = {
+      tw: {
+        1: { "Members 2023": "440,000（Gemini 補值）" },
+        3: { "Members 2023": "42,000（Gemini 推估）", "Members 2024": "45,000（Gemini 推估）" },
+        4: { "Members 2023": "45,000（Gemini 推估）", "Members 2024": "35,000（Gemini 推估）", "Members 2025": "0（Gemini 推估）" },
+        5: { "Members 2023": "15,000（Gemini 推估）", "Members 2024": "18,000（Gemini 推估）", "Members 2025": "20,000（Gemini 推估）" },
+        6: { "Members 2023": "25,000（Gemini 推估）", "Members 2024": "28,000（Gemini 推估）", "Members 2025": "30,000（Gemini 推估）" },
+        7: { "Members 2023": "12,000（Gemini 推估）", "Members 2024": "15,000（Gemini 推估）", "Members 2025": "18,000（Gemini 推估）" },
+        8: { "Members 2023": "5,000（Gemini 推估）", "Members 2024": "6,500（Gemini 推估）", "Members 2025": "8,500（Gemini 推估）" },
+        9: { "Members 2023": "4,000（Gemini 推估）", "Members 2024": "6,000（Gemini 推估）", "Members 2025": "8,000（Gemini 推估）" },
+        11: { "Members 2023": "4,500（Gemini 推估）", "Members 2024": "5,000（Gemini 推估）", "Members 2025": "5,500（Gemini 推估）" },
+        12: { "Members 2023": "5,000（Gemini 推估）", "Members 2024": "5,200（Gemini 推估）", "Members 2025": "5,500（Gemini 推估）" },
+        13: { "Members 2023": "1,500（Gemini 推估）", "Members 2024": "2,200（Gemini 推估）", "Members 2025": "3,000（Gemini 推估）" }
+      }
+    };
+
+    function cleanCell(value) {
+      return value
+        .replace(/\*\*/g, "")
+        .replace(/cite.*?/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function splitRow(line) {
+      return line
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cleanCell(cell));
+    }
+
+    function parseTable(countryId, table) {
+      const lines = table.trim().split("\n").filter(Boolean);
+      const headers = splitRow(lines[0]);
+      const rows = lines.slice(2).map((line) => {
+        const values = splitRow(line);
+        const row = {};
+        headers.forEach((header, index) => {
+          row[header] = values[index] ?? "";
+        });
+        row.countryId = countryId;
+        row.rank = Number(row["Rank"]);
+        const supplements = memberSupplements[countryId]?.[row.rank];
+        if (supplements) {
+          Object.entries(supplements).forEach(([key, value]) => {
+            if (!row[key] || /未揭露|NPD|停業前|歷史高峰/i.test(row[key])) row[key] = value;
+          });
+          row.memberSupplemented = true;
+        }
+        row.locationsText = row["Locations"] || row["Locations (2025)"] || row["U.S. Locations"] || row["Japan Locations"] || row["Thailand Locations"] || row["India Locations"] || "未公開";
+        row.citiesText = row["Major Cities"] || "主表未明確拆分";
+        row.feeText = row["Monthly Fee"] || row["Monthly Fee (NTD)"] || "未公開";
+        row.members2025 = row["Members 2025"] || row["Members 2024"] || row["Members 2023"] || "未公開";
+        row.personaText = row["Primary Persona"] || "未公開";
+        row.ageText = row["Main Age Groups"] || "未公開";
+        row.businessModelText = row["Business Model"] || "未公開";
+        row.reliabilityText = row["Source Reliability"] || "未公開";
+        row.notes = row["Ranking Basis"] || "未公開";
+        row.sourceNote = row["Sources"] || "未公開";
+        row.memberFields = [row["Members 2023"], row["Members 2024"], row["Members 2025"]];
+        const latestMemberInfo = getLatestMemberInfo(row);
+        row.memberDisplay = latestMemberInfo.text;
+        row.memberYear = latestMemberInfo.year;
+        row.locationCount = parseLocationCount(row.locationsText);
+        row.memberValue = parseMagnitude(row.memberDisplay);
+        row.feeRange = parseFeeRange(row.feeText);
+        row.visitValue = parseVisitValue(row["Visit Frequency / Month"] || row["Visit Freq / Month"] || "");
+        row.modelGroup = normalizeModel(row.businessModelText);
+        row.personaGroup = normalizePersona(row.personaText);
+        row.reliabilityScore = parseReliability(row.reliabilityText);
+        row.memberEstimate = row.memberFields.some((value) => isEstimateText(value));
+        row.transparency = computeTransparency(row);
+        return row;
+      });
+      return rows;
+    }
+
+    function getLatestMemberInfo(row) {
+      const candidates = [
+        { year: "2025", value: row["Members 2025"] },
+        { year: "2024", value: row["Members 2024"] },
+        { year: "2023", value: row["Members 2023"] }
+      ];
+      const found = candidates.find((item) => item.value && !/NPD|未公開/i.test(item.value));
+      if (!found) return { text: "- -", year: "" };
+      return { text: found.value, year: found.year };
+    }
+
+    function parseMagnitude(text) {
+      if (!text || /NPD|未公開/i.test(text)) return null;
+      const cleaned = text.replace(/,/g, "");
+      const match = cleaned.match(/(\d+(?:\.\d+)?)\s*([mkMK]|萬|万|億)?/);
+      if (!match) return null;
+      const base = Number(match[1]);
+      const suffix = (match[2] || "").toLowerCase();
+      if (suffix === "億") return Math.round(base * 100000000);
+      if (suffix === "萬" || suffix === "万") return Math.round(base * 10000);
+      if (suffix === "m") return Math.round(base * 1000000);
+      if (suffix === "k") return Math.round(base * 1000);
+      return Math.round(base);
+    }
+
+    function parseLocationCount(text) {
+      if (!text || /NPD|Digital platform|Online/i.test(text)) return 0;
+      const base = text.split(";")[0];
+      const matches = [...base.matchAll(/(\d[\d,]*)(?:\+)?/g)].map((match) => Number(match[1].replace(/,/g, "")));
+      if (!matches.length) return 0;
+      return Math.max(...matches);
+    }
+
+    function parseFeeRange(text) {
+      if (!text || /NPD|未公開|Varies by club|Varies by studio|Quote-based|Package-based|Store-specific/i.test(text)) return null;
+      const numbers = [...text.replace(/,/g, "").matchAll(/(\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
+      if (!numbers.length) return null;
+      return { min: Math.min(...numbers), max: Math.max(...numbers) };
+    }
+
+    function parseVisitValue(text) {
+      if (!text || /NPD|Plan-dependent/i.test(text)) return null;
+      const match = text.match(/(\d+(?:\.\d+)?)/);
+      return match ? Number(match[1]) : null;
+    }
+
+    function isEstimateText(text) {
+      return !!text && /推估|\*|估算|inferred/i.test(text);
+    }
+
+    function extractComparableMemberValue(text) {
+      if (!text || /NPD|未公開/i.test(text)) return null;
+      const lower = text.toLowerCase();
+      if (/停業前|歷史高峰/.test(text)) return null;
+
+      if (lower.includes("paid customers")) {
+        const paidMatch = text.match(/(\d+(?:\.\d+)?)\s*([mkMK]?)\+?(?=[^]*paid customers)/i) || text.replace(/,/g, "").match(/(\d+(?:\.\d+)?)([mkMK]?)/);
+        if (!paidMatch) return null;
+        const base = Number(paidMatch[1]);
+        const suffix = (paidMatch[2] || "").toLowerCase();
+        if (suffix === "m") return Math.round(base * 1000000);
+        if (suffix === "k") return Math.round(base * 1000);
+        return Math.round(base);
+      }
+
+      if (/(mau|\busers?\b|users?（平台）|platform|lives transformed|transformed)/i.test(lower)) return null;
+      if (/\bworldwide\b|\bglobal\b/i.test(lower)) return null;
+      if (/國民運動中心|public sports centers/i.test(lower)) return null;
+      if (/\bG\b/.test(text)) return null;
+
+      return parseMagnitude(text);
+    }
+
+    function normalizeModel(text) {
+      const value = (text || "").toLowerCase();
+      if (/women|female/.test(value)) return "Women-focused";
+      if (/combat|muay thai|mma|martial/.test(value)) return "Combat / Specialty";
+      if (/digital|marketplace|credit|wearable|platform|freemium/.test(value)) return "Digital / Hybrid";
+      if (/boutique|barre|pilates|studio|functional/.test(value)) return "Boutique / Studio";
+      if (/premium|luxury/.test(value)) return "Premium Club";
+      if (/24\/7|24h|convenience/.test(value)) return "24/7 Convenience";
+      if (/comprehensive|country club|large-box|wellness-oriented/.test(value)) return "Comprehensive Club";
+      if (/value|hvlp|budget|low-cost/.test(value)) return "HVLP / Value";
+      return "Comprehensive Club";
+    }
+
+    function normalizePersona(text) {
+      const value = (text || "").toLowerCase();
+      if (/women|female/.test(value)) return "女性 wellness";
+      if (/yoga|mindful|stress/.test(value)) return "身心平衡 / wellness";
+      if (/corporate|urban professionals|white-collar|高收入專業人士|白領/.test(value)) return "都會白領";
+      if (/beginner|初學|入門|價格敏感/.test(value)) return "價格敏感入門";
+      if (/strength|bodybuilding|powerlifting|重訓/.test(value)) return "重訓 / 力量";
+      if (/boutique|class|hiit|group/.test(value)) return "團課 / boutique";
+      if (/muay|mma|combat|fighter/.test(value)) return "格鬥 / 專項";
+      if (/digital|metabolic|代謝|wearable/.test(value)) return "數位健康";
+      return "綜合型會員";
+    }
+
+    function parseReliability(text) {
+      const value = (text || "").toLowerCase();
+      if (value.includes("high / medium")) return 0.82;
+      if (value.includes("medium-high") || value.includes("medium / high")) return 0.74;
+      if (value.includes("medium-low") || value.includes("low-medium")) return 0.5;
+      if (value.includes("high")) return 0.95;
+      if (value.includes("medium")) return 0.65;
+      if (value.includes("low")) return 0.4;
+      return 0.55;
+    }
+
+    function computeTransparency(row) {
+      const memberOpen = row.memberFields.some((value) => value && !/NPD|未公開/i.test(value)) ? 1 : 0;
+      const feeOpen = row.feeText && !/NPD|未公開|Varies by club|Varies by studio|Quote-based|Package-based/i.test(row.feeText) ? 1 : 0;
+      const locationOpen = row.locationCount > 0 ? 1 : 0;
+      const genderOpen = row["Male %"] && !/NPD|未公開/i.test(row["Male %"]) ? 1 : 0;
+      const visitOpen = row["Visit Frequency / Month"] && !/NPD|Plan-dependent/i.test(row["Visit Frequency / Month"]) ? 1 : 0;
+      return {
+        memberOpen,
+        feeOpen,
+        locationOpen,
+        genderOpen,
+        visitOpen
+      };
+    }
+
+    function formatCompactNumber(value) {
+      if (value === null || value === undefined || Number.isNaN(value)) return "未公開";
+      if (value >= 1000000) return `${(value / 1000000).toFixed(value >= 10000000 ? 0 : 1)}M`;
+      if (value >= 1000) return `${Math.round(value / 100) / 10}K`;
+      return String(value);
+    }
+
+    function formatCurrencyNumber(value, symbol) {
+      if (value === null || value === undefined || Number.isNaN(value)) return "未公開";
+      const absValue = Math.abs(value);
+      if (absValue < 10 && Math.round(value * 100) / 100 !== Math.round(value)) {
+        return `${symbol}${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      const rounded = Math.round(value);
+      return `${symbol}${rounded.toLocaleString("en-US")}`;
+    }
+
+    function convertToUsd(value, currencyCode) {
+      if (value === null || value === undefined || Number.isNaN(value)) return null;
+      if (currencyCode === "USD") return value;
+      const rate = fxReference.eurToCurrency[currencyCode];
+      if (!rate) return null;
+      return value * (fxReference.eurToUsd / rate);
+    }
+
+    function formatUsdNumber(value) {
+      return formatCurrencyNumber(value, "$");
+    }
+
+    function formatBand(min, max, formatter) {
+      if (min === null || max === null) return "未公開";
+      if (Math.round(min) === Math.round(max)) return formatter(min);
+      return `${formatter(min)} → ${formatter(max)}`;
+    }
+
+    function formatMemberCompact(value) {
+      if (value === null || value === undefined || Number.isNaN(value)) return "- -";
+      if (value >= 1000000) return `${(value / 1000000).toFixed(value >= 10000000 ? 1 : 2).replace(/\.0$/, "")}M`;
+      if (value >= 1000) return `${Math.round(value).toLocaleString("en-US")}`;
+      return String(Math.round(value));
+    }
+
+    function formatGrowthPercent(value) {
+      if (value === null || value === undefined || Number.isNaN(value)) return "- -";
+      const pct = value * 100;
+      const sign = pct > 0 ? "+" : "";
+      return `${sign}${pct.toFixed(1)}%`;
+    }
+
+    function formatLocalRange(min, max, country) {
+      return formatBand(min, max, (value) => formatCurrencyNumber(value, country.currency));
+    }
+
+    function formatUsdRange(min, max, currencyCode) {
+      return formatBand(convertToUsd(min, currencyCode), convertToUsd(max, currencyCode), formatUsdNumber);
+    }
+
+    function formatOverviewPriceBand(country) {
+      if (country.feeFloor === null || country.feeCeil === null) return "資料零散";
+      const usdBand = formatUsdRange(country.feeFloor, country.feeCeil, country.currencyCode);
+      if (country.currencyCode === "USD") return `<div class="price-stack"><strong>${usdBand}</strong></div>`;
+      return `<div class="price-stack"><strong>${usdBand}</strong><span>${formatLocalRange(country.feeFloor, country.feeCeil, country)}</span></div>`;
+    }
+
+    function formatFeeCellHtml(row, country) {
+      if (!row.feeRange) return escapeHtml(row.feeText);
+      const usdBand = formatUsdRange(row.feeRange.min, row.feeRange.max, country.currencyCode);
+      if (country.currencyCode === "USD") return escapeHtml(row.feeText);
+      return `<div class="price-stack"><strong>${usdBand}</strong><span>${escapeHtml(row.feeText)}</span></div>`;
+    }
+
+    function formatDrawerFeeHtml(row, country) {
+      if (!row.feeRange) return escapeHtml(row.feeText);
+      const usdBand = formatUsdRange(row.feeRange.min, row.feeRange.max, country.currencyCode);
+      if (country.currencyCode === "USD") return `<div class="price-stack"><strong>${usdBand}</strong><span>${escapeHtml(row.feeText)}</span></div>`;
+      return `<div class="price-stack"><strong>${usdBand}</strong><span>${escapeHtml(row.feeText)}</span></div>`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildDonut(segments) {
+      const size = 180;
+      const stroke = 22;
+      const radius = (size - stroke) / 2;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+      const circles = segments.map((segment) => {
+        const dash = (segment.value / 100) * circumference;
+        const circle = `<circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="none" stroke="${segment.color}" stroke-width="${stroke}" stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${size / 2} ${size / 2})" stroke-linecap="round"></circle>`;
+        offset += dash;
+        return circle;
+      }).join("");
+      return `
+        <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">
+          <circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="none" stroke="rgba(203,213,225,0.9)" stroke-width="${stroke}"></circle>
+          ${circles}
+          <text x="50%" y="48%" text-anchor="middle" fill="#0f172a" font-size="30" font-weight="700">${segments.length}</text>
+          <text x="50%" y="61%" text-anchor="middle" fill="#64748b" font-size="12">主要模式</text>
+        </svg>`;
+    }
+
+    const countries = Object.entries(rawTables).map(([id, table]) => {
+      const rows = parseTable(id, table);
+      const meta = countryMeta[id];
+      const availableFees = rows.filter((row) => row.feeRange);
+      const feeFloor = availableFees.length ? Math.min(...availableFees.map((row) => row.feeRange.min)) : null;
+      const feeCeil = availableFees.length ? Math.max(...availableFees.map((row) => row.feeRange.max)) : null;
+      const feeAverage = availableFees.length
+        ? availableFees.reduce((sum, row) => sum + ((row.feeRange.min + row.feeRange.max) / 2), 0) / availableFees.length
+        : null;
+      const feeFloorUsd = convertToUsd(feeFloor, meta.currencyCode);
+      const feeCeilUsd = convertToUsd(feeCeil, meta.currencyCode);
+      const feeAverageUsd = convertToUsd(feeAverage, meta.currencyCode);
+      const openMemberCount = rows.filter((row) => row.transparency.memberOpen).length;
+      const openFeeCount = rows.filter((row) => row.transparency.feeOpen).length;
+      const openLocationCount = rows.filter((row) => row.transparency.locationOpen).length;
+      const openGenderCount = rows.filter((row) => row.transparency.genderOpen).length;
+      const openVisitCount = rows.filter((row) => row.transparency.visitOpen).length;
+      const transparencyIndex = Math.round(((openMemberCount + openFeeCount + openLocationCount + openGenderCount + openVisitCount) / (rows.length * 5)) * 100);
+      const recognizableLocations = rows.reduce((sum, row) => sum + row.locationCount, 0);
+      return {
+        ...meta,
+        rows,
+        feeFloor,
+        feeCeil,
+        feeAverage,
+        feeFloorUsd,
+        feeCeilUsd,
+        feeAverageUsd,
+        feeSampleCount: availableFees.length,
+        transparencyIndex,
+        openMemberCount,
+        openFeeCount,
+        openLocationCount,
+        openGenderCount,
+        openVisitCount,
+        recognizableLocations
+      };
+    });
+
+    const trendScopeOptions = [
+      { id: "all", label: "全部總數" },
+      ...countries.map((country) => ({ id: country.id, label: country.name }))
+    ];
+
+    function computeMemberTrend(scopeId) {
+      const years = ["2023", "2024", "2025"];
+      const scopedCountries = scopeId === "all"
+        ? countries
+        : countries.filter((country) => country.id === scopeId);
+
+      const yearly = years.map((year) => {
+        let total = 0;
+        let sampleCount = 0;
+        const countrySet = new Set();
+        const brandSet = new Set();
+
+        scopedCountries.forEach((country) => {
+          country.rows.forEach((row) => {
+            const comparableValue = extractComparableMemberValue(row[`Members ${year}`]);
+            if (comparableValue === null) return;
+            total += comparableValue;
+            sampleCount += 1;
+            countrySet.add(country.id);
+            brandSet.add(`${country.id}:${row.Brand}`);
+          });
+        });
+
+        return {
+          year,
+          total,
+          sampleCount,
+          countryCount: countrySet.size,
+          brandKeys: brandSet
+        };
+      });
+
+      const uniqueBrands = new Set(yearly.flatMap((entry) => [...entry.brandKeys]));
+      const growth = yearly.map((entry, index) => {
+        if (index === 0) return null;
+        const previous = yearly[index - 1];
+        if (!previous.total || !previous.sampleCount || !entry.sampleCount) return null;
+        return (entry.total - previous.total) / previous.total;
+      });
+
+      return {
+        scopeId,
+        yearly,
+        growth,
+        total2025: yearly[2].total,
+        growth2025: growth[2],
+        effectiveSampleCount: uniqueBrands.size
+      };
+    }
+
+    const trendDataByScope = Object.fromEntries(
+      trendScopeOptions.map((option) => [option.id, computeMemberTrend(option.id)])
+    );
+
+    const params = new URLSearchParams(window.location.search);
+    const initialCountry = params.get("country");
+    const initialBrand = Number(params.get("brand"));
+    const initialFeeView = params.get("fee");
+    const initialTrendScope = params.get("trend");
+    const opportunityRows = ["會員 App", "AI Coaching", "Wearables / Data", "Recovery", "Booking / Access", "Corporate Wellness"];
+    const activeCountryState = {
+      id: rawTables[initialCountry] ? initialCountry : "us",
+      brandRank: Number.isFinite(initialBrand) && initialBrand > 0 ? initialBrand : null
+    };
+    const activeUiState = {
+      feeView: initialFeeView === "range" ? "range" : "average",
+      trendScope: trendScopeOptions.some((option) => option.id === initialTrendScope) ? initialTrendScope : "all",
+      referenceScope: rawTables[initialCountry] ? initialCountry : "us"
+    };
+
+    const dom = {
+      layout: document.getElementById("layout"),
+      overviewCards: document.getElementById("overviewCards"),
+      feeGrid: document.getElementById("feeGrid"),
+      feeViewToggle: document.getElementById("feeViewToggle"),
+      comparisonTable: document.getElementById("comparisonTable"),
+      memberTrendCard: document.getElementById("memberTrendCard"),
+      opportunitySummary: document.getElementById("opportunitySummary"),
+      countryTabs: document.getElementById("countryTabs"),
+      countrySummary: document.getElementById("countrySummary"),
+      summaryMetrics: document.getElementById("summaryMetrics"),
+      brandTableBody: document.getElementById("brandTableBody"),
+      locationBars: document.getElementById("locationBars"),
+      modelDistribution: document.getElementById("modelDistribution"),
+      personaClusters: document.getElementById("personaClusters"),
+      opportunityMatrix: document.getElementById("opportunityMatrix"),
+      transparencyHeatmap: document.getElementById("transparencyHeatmap"),
+      referenceTabs: document.getElementById("referenceTabs"),
+      referenceGroups: document.getElementById("referenceGroups"),
+      brandDrawer: document.getElementById("brandDrawer"),
+      drawerContent: document.getElementById("drawerContent")
+    };
+
+    function getCountry(id) {
+      return countries.find((country) => country.id === id);
+    }
+
+    function syncUrlState() {
+      const nextParams = new URLSearchParams();
+      if (activeCountryState.id !== "us") nextParams.set("country", activeCountryState.id);
+      if (activeCountryState.brandRank) nextParams.set("brand", String(activeCountryState.brandRank));
+      if (activeUiState.feeView === "range") nextParams.set("fee", "range");
+      if (activeUiState.trendScope !== "all") nextParams.set("trend", activeUiState.trendScope);
+      const nextQuery = nextParams.toString();
+      const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ""}`;
+      window.history.replaceState({}, "", nextUrl);
+    }
+
+    function renderOverviewCards() {
+      dom.overviewCards.innerHTML = countries.map((country) => {
+        const topBrands = country.rows.slice(0, 3).map((row) => row.Brand).join(" / ");
+        return `
+          <article class="country-card" style="--country-color:${country.color};">
+            <span class="country-label">${country.english}</span>
+            <h3>${country.name}</h3>
+            <div class="summary">${country.marketPosition}</div>
+            <div class="card-stat-grid">
+              <div class="stat-block">
+                <div class="stat-label">Price Band</div>
+                <div class="stat-value">${formatOverviewPriceBand(country)}</div>
+              </div>
+              <div class="stat-block">
+                <div class="stat-label">資料透明度</div>
+                <div class="stat-value">${country.transparencyIndex}</div>
+              </div>
+            </div>
+            <div class="tag-row" style="margin-bottom:12px;">${country.dominantModels.map((item) => `<span class="tag">${item}</span>`).join("")}</div>
+            <div class="subtle">代表品牌：${escapeHtml(topBrands)}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderFeeGrid() {
+      dom.feeViewToggle.querySelectorAll("[data-fee-view]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.feeView === activeUiState.feeView);
+      });
+
+      dom.feeGrid.innerHTML = `
+        <div class="mini-chart-card fee-overview-panel">
+          <div class="fee-method-note">
+            計算規則：只取主表中能解析出月費數值的品牌，先把每個品牌的價格區間換成代表中位值，再算該國未加權平均月費。
+            主要數字統一換成美元，原幣別保留在旁邊。匯率基準採 ${fxReference.source}（${fxReference.asOf}）。
+          </div>
+          <div class="avg-fee-chart">
+            ${countries.map((country) => {
+        if (!country.feeSampleCount || country.feeAverage === null || country.feeFloor === null || country.feeCeil === null) {
+          return `
+                  <div class="avg-fee-row" style="--country-color:${country.color};">
+                    <div class="avg-fee-country">
+                      <strong>${country.name}</strong>
+                      <span>${country.english}</span>
+                    </div>
+                    <div class="avg-fee-meta">
+                      <div class="avg-fee-value">未公開</div>
+                      <span>可解析品牌不足</span>
+                    </div>
+                    <div class="avg-fee-track-wrap">
+                      <div class="avg-fee-track"></div>
+                      <div class="avg-fee-scale"><span>缺資料</span><span>—</span></div>
+                    </div>
+                    <div class="avg-fee-range">目前主表沒有足夠可轉成月費的品牌資料。</div>
+                  </div>
+                `;
+        }
+
+        const position = country.feeCeil === country.feeFloor
+          ? 50
+          : ((country.feeAverage - country.feeFloor) / (country.feeCeil - country.feeFloor)) * 100;
+        const isAverage = activeUiState.feeView === "average";
+
+        return `
+                <div class="avg-fee-row" style="--country-color:${country.color};">
+                  <div class="avg-fee-country">
+                    <strong>${country.name}</strong>
+                    <span>${country.english}</span>
+                  </div>
+                    <div class="avg-fee-meta">
+                      <div class="avg-fee-value ${isAverage ? "" : "range-mode"}">
+                      ${isAverage
+            ? formatUsdNumber(country.feeAverageUsd)
+            : `${formatUsdNumber(country.feeFloorUsd)} → ${formatUsdNumber(country.feeCeilUsd)}`}
+                    </div>
+                    <span>${isAverage
+            ? `${country.currencyCode === "USD" ? "原幣別相同" : `原幣別平均：${formatCurrencyNumber(country.feeAverage, country.currency)}`} · ${country.feeSampleCount} 個品牌樣本`
+            : `${country.currencyCode === "USD" ? "原幣別相同" : `原幣別範圍：${formatLocalRange(country.feeFloor, country.feeCeil, country)}`} · ${country.feeSampleCount} 個品牌樣本`}</span>
+                  </div>
+                  <div class="avg-fee-track-wrap">
+                    <div class="avg-fee-track">
+                      <div class="avg-fee-fill" style="width:${isAverage ? Math.max(6, Math.min(position, 100)) : 100}%; --country-color:${country.color}; opacity:${isAverage ? 1 : 0.55};"></div>
+                      <div class="avg-fee-marker" style="left:${Math.max(6, Math.min(position, 96))}%; --country-color:${country.color};"></div>
+                    </div>
+                    <div class="avg-fee-scale">
+                      <span>${formatUsdNumber(country.feeFloorUsd)}</span>
+                      <span>${formatUsdNumber(country.feeCeilUsd)}</span>
+                    </div>
+                  </div>
+                  <div class="avg-fee-range">
+                    ${isAverage
+            ? `原幣別價格範圍：<strong>${formatLocalRange(country.feeFloor, country.feeCeil, country)}</strong>`
+            : `原幣別平均值：<strong>${formatCurrencyNumber(country.feeAverage, country.currency)}</strong>`}
+                  </div>
+                </div>
+              `;
+      }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComparisonTable() {
+      dom.comparisonTable.innerHTML = `
+        <thead>
+          <tr>
+            <th>項目</th>
+            <th>美國</th>
+            <th>日本</th>
+            <th>泰國</th>
+            <th>台灣</th>
+            <th>印度</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${comparisonRows.map((row) => `
+            <tr>
+              <td>${row.label}</td>
+              <td>${row.us}</td>
+              <td>${row.jp}</td>
+              <td>${row.th}</td>
+              <td>${row.tw}</td>
+              <td>${row.in}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+    }
+
+    function renderMemberTrendCard() {
+      const trendData = trendDataByScope[activeUiState.trendScope] || trendDataByScope.all;
+      const trendScope = trendScopeOptions.find((option) => option.id === activeUiState.trendScope) || trendScopeOptions[0];
+      const maxTotal = Math.max(...trendData.yearly.map((entry) => entry.total), 1);
+      const barBaseY = 212;
+      const barTopY = 88;
+      const lineTopY = 26;
+      const lineBottomY = 78;
+      const growthValues = trendData.growth.filter((value) => value !== null);
+      const minGrowth = Math.min(0, ...growthValues);
+      const maxGrowth = Math.max(0.01, ...growthValues);
+      const growthRange = maxGrowth - minGrowth || 1;
+      const barWidth = 68;
+      const stepX = 138;
+      const startX = 52;
+
+      const points = trendData.yearly.map((entry, index) => {
+        const x = startX + (index * stepX);
+        const height = ((entry.total / maxTotal) * (barBaseY - barTopY));
+        const y = barBaseY - height;
+        const growthValue = trendData.growth[index];
+        const growthY = growthValue === null
+          ? null
+          : lineBottomY - (((growthValue - minGrowth) / growthRange) * (lineBottomY - lineTopY));
+        return {
+          ...entry,
+          x,
+          y,
+          width: barWidth,
+          height,
+          centerX: x + (barWidth / 2),
+          growthValue,
+          growthY
+        };
+      });
+
+      const growthPoints = points.filter((point) => point.growthY !== null);
+      const growthPath = growthPoints.map((point, index) => `${index === 0 ? "M" : "L"} ${point.centerX} ${point.growthY}`).join(" ");
+      const estimateNote = ["all", "tw"].includes(trendScope.id)
+        ? "台灣部分會員數採 Gemini 推估補值，已在品牌細節中標示。"
+        : "";
+
+      dom.memberTrendCard.innerHTML = `
+        <div class="trend-context">
+          <div class="trend-scope-toggle segmented-control" aria-label="Trend scope toggle">
+            ${trendScopeOptions.map((option) => `
+              <button class="seg-btn ${option.id === activeUiState.trendScope ? "active" : ""}" type="button" data-trend-scope="${option.id}">
+                ${option.label}
+              </button>
+            `).join("")}
+          </div>
+          <div class="section-kicker">目前範圍：${trendScope.label}</div>
+        </div>
+        <div class="trend-card-header">
+          <p class="trend-note" style="margin:0;">Coverage-aware 規則：只納入 members、active members、paid customers。切到單一國家時，只會顯示該國可比較會員數據。</p>
+          <div class="trend-metrics">
+            <div class="trend-metric">
+              <span class="label">2025 可比較會員規模</span>
+              <strong>${trendData.total2025 ? formatMemberCompact(trendData.total2025) : "- -"}</strong>
+            </div>
+            <div class="trend-metric">
+              <span class="label">2024→2025 年增率</span>
+              <strong>${formatGrowthPercent(trendData.growth2025)}</strong>
+            </div>
+            <div class="trend-metric">
+              <span class="label">有效樣本品牌數</span>
+              <strong>${trendData.effectiveSampleCount || "- -"}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="trend-chart">
+          <svg viewBox="0 0 500 248" aria-hidden="true">
+            <line x1="36" y1="${barBaseY}" x2="470" y2="${barBaseY}" stroke="rgba(203,213,225,0.96)" stroke-width="1"></line>
+            <line x1="36" y1="${lineBottomY}" x2="470" y2="${lineBottomY}" stroke="rgba(203,213,225,0.78)" stroke-width="1" stroke-dasharray="4 6"></line>
+            ${points.map((point) => `
+              <g>
+                <rect x="${point.x}" y="${point.y}" width="${point.width}" height="${point.height}" rx="16" fill="#6ab9ff"></rect>
+                <text x="${point.centerX}" y="${Math.max(point.y - 8, 18)}" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">${point.sampleCount ? formatMemberCompact(point.total) : "- -"}</text>
+                <text x="${point.centerX}" y="236" text-anchor="middle" fill="#64748b" font-size="12" font-weight="600">${point.year}</text>
+              </g>
+            `).join("")}
+            ${growthPath ? `<path d="${growthPath}" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>` : ""}
+            ${growthPoints.map((point) => `
+              <g>
+                <circle cx="${point.centerX}" cy="${point.growthY}" r="5.5" fill="#ffd166"></circle>
+                <text x="${point.centerX}" y="${point.growthY - 12}" text-anchor="middle" fill="#ffd166" font-size="12" font-weight="700">${formatGrowthPercent(point.growthValue)}</text>
+              </g>
+            `).join("")}
+            <text x="36" y="18" fill="#64748b" font-size="11">年增趨勢線</text>
+          </svg>
+        </div>
+        <div class="trend-year-meta">
+          ${trendData.yearly.map((entry) => `
+            <div class="trend-year-card">
+              <strong>${entry.year}</strong>
+              <span>樣本品牌數：${entry.sampleCount}</span>
+              <span>覆蓋國家數：${entry.countryCount}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="trend-note">不含 users / MAU / global platform data；paid customers 視為會員。這張圖是健身房擴張趨勢參考，不代表完整市場總會員數。${estimateNote ? ` ${estimateNote}` : ""}</div>
+      `;
+
+      dom.memberTrendCard.querySelectorAll("[data-trend-scope]").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeUiState.trendScope = button.dataset.trendScope;
+          syncUrlState();
+          renderMemberTrendCard();
+        });
+      });
+    }
+
+    function renderOpportunitySummary() {
+      dom.opportunitySummary.innerHTML = opportunitySummary.map((item) => `
+        <div class="opportunity-card">
+          <h4>${item.title}</h4>
+          <p>${item.body}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderReferenceLibrary() {
+      dom.referenceTabs.innerHTML = countries.map((country) => `
+        <button class="tab-btn ${country.id === activeUiState.referenceScope ? "active" : ""}" style="--country-color:${country.color};" data-reference-country="${country.id}">
+          ${country.name} / ${country.english}
+        </button>
+      `).join("");
+
+      const groups = referenceLibrary[activeUiState.referenceScope] || [];
+      dom.referenceGroups.innerHTML = groups.map((group) => `
+        <div class="reference-source-card">
+          <div>
+            <h4>${group.label}</h4>
+            <div class="reference-source-meta">${group.file} · ${group.links.length} 個連結</div>
+          </div>
+          ${group.links.length ? `
+            <div class="reference-link-list">
+              ${group.links.map((link) => `
+                <div class="reference-link-item">
+                  <a href="${link}" target="_blank" rel="noopener noreferrer">${link}</a>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="reference-source-meta">這份檔案沒有直接抽出可點選網址。</div>`}
+        </div>
+      `).join("");
+
+      dom.referenceTabs.querySelectorAll("[data-reference-country]").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeUiState.referenceScope = button.dataset.referenceCountry;
+          renderReferenceLibrary();
+        });
+      });
+    }
+
+    function renderTabs() {
+      dom.countryTabs.innerHTML = countries.map((country) => `
+        <button class="tab-btn ${country.id === activeCountryState.id ? "active" : ""}" style="--country-color:${country.color};" data-country="${country.id}">
+          ${country.name} / ${country.english}
+        </button>
+      `).join("");
+
+      dom.countryTabs.querySelectorAll(".tab-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeCountryState.id = button.dataset.country;
+          activeCountryState.brandRank = null;
+          closeDrawer();
+          syncUrlState();
+          renderCountry();
+          renderTabs();
+        });
+      });
+    }
+
+    function renderCountry() {
+      const country = getCountry(activeCountryState.id);
+      document.documentElement.style.setProperty("--country-color", country.color);
+
+      dom.countrySummary.innerHTML = `
+        <div class="section-kicker">${country.english}</div>
+        <h2>${country.name} 市場摘要</h2>
+        <p>${country.summary}</p>
+        <div class="tag-row" style="margin-top:14px;">
+          ${country.dominantModels.map((model) => `<span class="tag">${model}</span>`).join("")}
+        </div>
+      `;
+
+      dom.summaryMetrics.innerHTML = `
+        <div class="summary-metric">
+          <div class="stat-label">主表品牌數</div>
+          <strong>${country.rows.length}</strong>
+          <div class="subtle">固定抓前二十大主表</div>
+        </div>
+        <div class="summary-metric">
+          <div class="stat-label">可辨識據點規模</div>
+          <strong>${formatCompactNumber(country.recognizableLocations)}</strong>
+          <div class="subtle">主表 locations 轉成閱讀值</div>
+        </div>
+        <div class="summary-metric">
+          <div class="stat-label">資料透明度</div>
+          <strong>${country.transparencyIndex}</strong>
+          <div class="subtle">會員 / 價格 / 據點 / 性別 / 使用</div>
+        </div>
+        <div class="summary-metric">
+          <div class="stat-label">數位焦點</div>
+          <strong style="font-size:1rem; line-height:1.45;">${countryMeta[country.id].traits["數位化焦點"]}</strong>
+          <div class="subtle">${countryMeta[country.id].traits["成長動力"]}</div>
+        </div>
+      `;
+
+      renderBrandTable(country);
+      renderLocationBars(country);
+      renderModelDistribution(country);
+      renderPersonaClusters(country);
+      renderOpportunityMatrix(country);
+      renderTransparencyHeatmap(country);
+      if (activeCountryState.brandRank) {
+        const brand = country.rows.find((row) => row.rank === activeCountryState.brandRank);
+        if (brand) openDrawer(brand, country);
+      }
+    }
+
+    function renderBrandTable(country) {
+      dom.brandTableBody.innerHTML = country.rows.map((row) => `
+        <tr data-rank="${row.rank}" class="${row.rank === activeCountryState.brandRank ? "selected" : ""}">
+          <td class="rank-cell">${row.rank}</td>
+          <td class="brand-cell">
+            <strong>${escapeHtml(row.Brand)}</strong>
+            <span class="subtle">${escapeHtml(row.notes)}</span>
+          </td>
+          <td>${escapeHtml(row.modelGroup)}</td>
+          <td>${row.locationCount ? `${row.locationCount} ` : ""}<span class="subtle">${escapeHtml(row.locationsText)}</span></td>
+          <td>${formatFeeCellHtml(row, country)}</td>
+          <td>${escapeHtml(row.personaText)}</td>
+          <td>${escapeHtml(row.reliabilityText)}</td>
+        </tr>
+      `).join("");
+
+      dom.brandTableBody.querySelectorAll("tr").forEach((rowEl) => {
+        rowEl.addEventListener("click", () => {
+          const row = country.rows.find((item) => item.rank === Number(rowEl.dataset.rank));
+          activeCountryState.brandRank = row.rank;
+          syncUrlState();
+          renderBrandTable(country);
+          openDrawer(row, country);
+        });
+      });
+    }
+
+    function renderLocationBars(country) {
+      const topRows = [...country.rows].sort((a, b) => b.locationCount - a.locationCount).slice(0, 8);
+      const max = Math.max(...topRows.map((row) => row.locationCount || 1), 1);
+      dom.locationBars.innerHTML = topRows.map((row) => `
+        <div class="bar-row">
+          <span title="${escapeHtml(row.Brand)}">${escapeHtml(row.Brand.length > 22 ? `${row.Brand.slice(0, 22)}…` : row.Brand)}</span>
+          <span class="bar-track"><span class="bar-fill" style="width:${(row.locationCount / max) * 100}%; --country-color:${country.color};"></span></span>
+          <strong>${row.locationCount || "—"}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderModelDistribution(country) {
+      const counts = {};
+      country.rows.forEach((row) => {
+        counts[row.modelGroup] = (counts[row.modelGroup] || 0) + 1;
+      });
+      const total = country.rows.length;
+      const segments = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([label, count]) => ({
+          label,
+          value: Math.round((count / total) * 100),
+          count,
+          color: modelPalette[label] || "#7b8aa9"
+        }));
+
+      dom.modelDistribution.innerHTML = `
+        ${buildDonut(segments)}
+        <div class="legend-list">
+          ${segments.map((segment) => `
+            <div class="legend-row">
+              <span class="dot" style="background:${segment.color};"></span>
+              <span>${segment.label}</span>
+              <strong>${segment.count}</strong>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderPersonaClusters(country) {
+      const counts = {};
+      country.rows.forEach((row) => {
+        counts[row.personaGroup] = (counts[row.personaGroup] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      dom.personaClusters.innerHTML = sorted.map(([label, count]) => `
+        <div class="persona-chip">
+          <strong>${label}</strong>
+          <span>${count} 個品牌落在這一群</span>
+        </div>
+      `).join("");
+    }
+
+    function renderOpportunityMatrix(country) {
+      const scores = Object.fromEntries(country.opportunities.map((item) => [item.label, item.score]));
+      const rows = [
+        { label: "24/7 / Value", map: ["會員 App", "Booking / Access", "Wearables / Data", "AI Coaching", "Recovery", "Corporate Wellness"] },
+        { label: "Premium / Club", map: ["會員 App", "Booking / Access", "Wearables / Data", "AI Coaching", "Recovery", "Corporate Wellness"] },
+        { label: "Boutique / Class", map: ["會員 App", "Booking / Access", "Wearables / Data", "AI Coaching", "Recovery", "Corporate Wellness"] },
+        { label: "Digital / Hybrid", map: ["會員 App", "Booking / Access", "Wearables / Data", "AI Coaching", "Recovery", "Corporate Wellness"] }
+      ];
+
+      dom.opportunityMatrix.innerHTML = `
+        <div class="heatmap-header">
+          <span></span>
+          <span>會員 App</span>
+          <span>Booking</span>
+          <span>Wearable</span>
+          <span>AI Coach</span>
+          <span>Recovery</span>
+          <span>Corporate</span>
+        </div>
+        ${rows.map((row, rowIndex) => `
+          <div class="heatmap-row">
+            <div class="heatmap-label">${row.label}</div>
+            ${row.map.map((metric, cellIndex) => {
+        const base = scores[metric] || 1;
+        let adjusted = base;
+        if (rowIndex === 0 && metric === "Recovery") adjusted = Math.max(1, base - 1);
+        if (rowIndex === 2 && metric === "Booking / Access") adjusted = Math.min(3, base + 1);
+        if (rowIndex === 3 && (metric === "AI Coaching" || metric === "Wearables / Data")) adjusted = Math.min(3, base + 1);
+        const cls = adjusted >= 3 ? "heat-high" : adjusted === 2 ? "heat-mid" : "heat-low";
+        return `<div class="heat-cell ${cls}" style="--country-color:${country.color};">${adjusted === 3 ? "High" : adjusted === 2 ? "Mid" : "Low"}</div>`;
+      }).join("")}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function renderTransparencyHeatmap(country) {
+      dom.transparencyHeatmap.innerHTML = `
+        <div class="heatmap-header" style="grid-template-columns: 190px repeat(5, minmax(0, 1fr));">
+          <span></span>
+          <span>Members</span>
+          <span>Fee</span>
+          <span>Locations</span>
+          <span>Gender</span>
+          <span>Visit</span>
+        </div>
+        ${country.rows.slice(0, 10).map((row) => `
+          <div class="heatmap-row compact">
+            <div class="heatmap-label">${escapeHtml(row.Brand)}</div>
+            ${[
+          row.transparency.memberOpen ? (row.memberEstimate ? "推估" : "公開") : "缺",
+          row.transparency.feeOpen ? "公開" : "缺",
+          row.transparency.locationOpen ? "公開" : "缺",
+          row.transparency.genderOpen ? "公開" : "缺",
+          row.transparency.visitOpen ? "公開" : "缺"
+        ].map((state) => {
+          const cls = state === "公開" ? "heat-open" : state === "推估" ? "heat-estimate" : "heat-missing";
+          return `<div class="heat-cell ${cls}">${state}</div>`;
+        }).join("")}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function openDrawer(row, country) {
+      dom.layout.classList.add("drawer-open");
+      dom.brandDrawer.hidden = false;
+      dom.brandDrawer.classList.add("open");
+      document.body.style.overflow = "hidden";
+
+      const transparencyTags = [
+        row.transparency.memberOpen ? (row.memberEstimate ? "會員數含推估" : "會員資料公開") : "會員資料缺漏",
+        row.transparency.feeOpen ? "價格可讀" : "價格零散",
+        row.transparency.locationOpen ? "據點可辨識" : "據點未明確拆分",
+        row.transparency.genderOpen ? "性別資料公開" : "性別多為推估",
+        row.transparency.visitOpen ? "使用頻率公開" : "使用頻率缺漏"
+      ];
+
+      dom.drawerContent.innerHTML = `
+        <div class="drawer-header">
+          <div>
+            <div class="section-kicker">${country.name} / Brand Detail</div>
+            <h3>${escapeHtml(row.Brand)}</h3>
+            <div class="subtle">${escapeHtml(row.modelGroup)} · Rank ${row.rank}</div>
+          </div>
+          <button class="drawer-close" id="drawerCloseBtn" aria-label="Close">×</button>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-card">
+            <div class="stat-label">月費 / 方案</div>
+            <div class="stat-value">${formatDrawerFeeHtml(row, country)}</div>
+          </div>
+          <div class="detail-card">
+            <div class="stat-label">會員人數${row.memberYear ? ` / ${row.memberYear}` : ""}${row.memberEstimate ? " / 推估" : ""}</div>
+            <div class="stat-value">${escapeHtml(row.memberDisplay)}</div>
+          </div>
+          <div class="detail-card">
+            <div class="stat-label">據點 / 網路規模</div>
+            <div class="stat-value">${escapeHtml(row.locationsText)}</div>
+          </div>
+          <div class="detail-card">
+            <div class="stat-label">主要城市</div>
+            <div class="stat-value">${escapeHtml(row.citiesText)}</div>
+          </div>
+          <div class="detail-card">
+            <div class="stat-label">來源可信度</div>
+            <div class="stat-value">${escapeHtml(row.reliabilityText)}</div>
+          </div>
+        </div>
+        <div class="drawer-section">
+          <h4>Persona</h4>
+          <p>${escapeHtml(row.personaText)}</p>
+          <div class="tag-row">${transparencyTags.map((tag) => `<span class="tag">${tag}</span>`).join("")}</div>
+        </div>
+        <div class="drawer-section">
+          <h4>數位機會判讀</h4>
+          <ul>
+            <li>${escapeHtml(country.opportunities[0].label)}：${country.opportunities[0].score >= 3 ? "高優先" : "中優先"}</li>
+            <li>${escapeHtml(country.opportunities[1].label)}：${country.opportunities[1].score >= 3 ? "高優先" : "中優先"}</li>
+            <li>${escapeHtml(country.opportunities[2].label)}：${country.opportunities[2].score >= 3 ? "高優先" : "中優先"}</li>
+          </ul>
+        </div>
+        <div class="drawer-section">
+          <h4>主表備註</h4>
+          <p>${escapeHtml(row.notes)}</p>
+          ${row.memberEstimate ? `<p class="footnote">會員數補值說明：此品牌部分年度會員數來自台灣 Gemini 報告推估，用於完整閱讀與趨勢參考。</p>` : ""}
+          <p class="footnote">Source note: ${escapeHtml(row.sourceNote)}</p>
+        </div>
+      `;
+
+      document.getElementById("drawerCloseBtn").addEventListener("click", closeDrawer);
+    }
+
+    function closeDrawer() {
+      dom.layout.classList.remove("drawer-open");
+      dom.brandDrawer.classList.remove("open");
+      dom.brandDrawer.hidden = true;
+      document.body.style.overflow = "";
+      dom.drawerContent.innerHTML = "";
+      activeCountryState.brandRank = null;
+      syncUrlState();
+      renderBrandTable(getCountry(activeCountryState.id));
+    }
+
+    dom.brandDrawer.addEventListener("click", (event) => {
+      if (event.target === dom.brandDrawer) closeDrawer();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !dom.brandDrawer.hidden) closeDrawer();
+    });
+
+    dom.feeViewToggle.querySelectorAll("[data-fee-view]").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeUiState.feeView = button.dataset.feeView;
+        syncUrlState();
+        renderFeeGrid();
+      });
+    });
+
+    renderOverviewCards();
+    renderFeeGrid();
+    renderComparisonTable();
+    renderMemberTrendCard();
+    renderOpportunitySummary();
+    renderTabs();
+    renderCountry();
+    renderReferenceLibrary();
+  </script>
+</body>
+
+</html>

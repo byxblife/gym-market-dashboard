@@ -1,0 +1,18 @@
+# Ignore everything by default
+*
+
+# Keep only GitHub Pages deployment files
+!.gitignore
+!index.html
+!README.md
+
+# macOS metadata files
+.DS_Store
+._*
+**/._*
+.AppleDouble
+.LSOverride
+__MACOSX/
+
+# Editor files
+.vscode/
