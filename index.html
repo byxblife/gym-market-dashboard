@@ -585,14 +585,20 @@
 
     .avg-fee-chart {
       display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+      align-items: start;
+    }
+
+    .avg-fee-chart .fee-method-note {
+      grid-column: 1 / -1;
     }
 
     .avg-fee-row {
       display: grid;
-      grid-template-columns: 120px 180px minmax(0, 1fr) 170px;
-      gap: 14px;
-      align-items: center;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
       padding: 14px 16px;
       border-radius: 14px;
       background: rgba(248, 250, 252, 0.98);
@@ -1258,8 +1264,7 @@
     }
 
     @media (max-width: 1260px) {
-      .overview-cards,
-      .fee-grid {
+      .overview-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
@@ -1283,6 +1288,10 @@
     }
 
     @media (max-width: 1180px) {
+      .avg-fee-chart {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
       .avg-fee-row {
         grid-template-columns: minmax(0, 1fr);
         gap: 10px;
@@ -1315,6 +1324,10 @@
       }
 
       .fee-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .avg-fee-chart {
         grid-template-columns: minmax(0, 1fr);
       }
 
